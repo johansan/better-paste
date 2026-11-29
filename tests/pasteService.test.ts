@@ -1807,6 +1807,106 @@ describe('handleEditorPaste: link titles', () => {
         expect(editor.getValue()).toBe(`| column 1 | column 2 |\n| -------- | -------- |\n| [Example page](${url})         |          |`);
     });
 
+    describe('in a table that Obsidian realigns after the paste', () => {
+        const url = 'https://example.com/page';
+        const titled = `[Example page](${url})`;
+
+        /** Replaces the whole note the way a committed cell edit does, between the paste and its title. */
+        function realign(editor: FakeEditor, value: string): void {
+            editor.replaceRange(value, editor.offsetToPos(0), editor.offsetToPos(editor.getValue().length));
+        }
+
+        it('titles a URL that is already in the note when the cell padding before it is trimmed', async () => {
+            const { service } = build({ linkTitles: true, linkEnabled: false });
+            const head = `| [A long page title](${url}) |     |\n| ${'-'.repeat(44)} | --- |\n`;
+            const doc = `${head}| ${' '.repeat(80)} |     |\n`;
+            // Enter in the last row leaves the caret after the new cell's padding
+            const editor = new FakeEditor(doc, head.length + 82);
+
+            service.handleEditorPaste(fakeClipboardEvent({ plain: url }), editor.asEditor(), INFO);
+            realign(editor, `${head}| ${url}${' '.repeat(20)} |     |\n`);
+            await settle();
+
+            expect(editor.getValue()).toBe(`${head}| ${titled}${' '.repeat(20)} |     |\n`);
+        });
+
+        it('titles a URL that the realigned rows above moved further than nearby matching searches', async () => {
+            const { service } = build({ linkTitles: true, linkEnabled: false });
+            const rows = (cell: string): string => `| ${cell} | x |\n`.repeat(20);
+            const doc = `| a | b |\n| --- | --- |\n${rows(' ')}|  | y |\n`;
+            const editor = new FakeEditor(doc, doc.lastIndexOf('|  |') + 2);
+
+            service.handleEditorPaste(fakeClipboardEvent({ plain: url }), editor.asEditor(), INFO);
+            const padded = `| a${' '.repeat(40)} | b |\n| ${'-'.repeat(41)} | --- |\n${rows(' '.repeat(41))}`;
+            realign(editor, `${padded}| ${url} | y |\n`);
+            await settle();
+
+            expect(editor.getValue()).toBe(`${padded}| ${titled} | y |\n`);
+        });
+
+        it('leaves an older copy in the next cell alone when the paste is undone before the title arrives', async () => {
+            const { service } = build({ linkTitles: true, linkEnabled: false });
+            const doc = `| a | b |\n| --- | --- |\n|     | ${url} |\n`;
+            const editor = new FakeEditor(doc, doc.indexOf('|     |') + 2);
+
+            service.handleEditorPaste(fakeClipboardEvent({ plain: url }), editor.asEditor(), INFO);
+            realign(editor, doc);
+            await settle();
+
+            expect(editor.getValue()).toBe(doc);
+        });
+
+        it.each(['', ' typed'])('leaves restored text alone when a paste over the same image address is undone, then "%s"', async typed => {
+            const { service } = build();
+            const image = 'https://example.com/cat.png';
+            const line = `- ${image} caption`;
+            const editor = selecting(`${line}\nKeep`, line);
+
+            service.handleEditorPaste(fakeClipboardEvent({ plain: image }), editor.asEditor(), INFO);
+            expect(editor.getValue()).toBe(`${image}\nKeep`);
+            realign(editor, `${line}\nKeep${typed}`);
+            await settle();
+
+            expect(editor.getValue()).toBe(`${line}\nKeep${typed}`);
+        });
+
+        it('titles a URL the paste command inserted when the cell commits while the title is fetched', async () => {
+            const { service, titles } = build({ linkTitles: true, linkEnabled: false });
+            const head = `| [A long page title](${url}) |     |\n| ${'-'.repeat(44)} | --- |\n`;
+            const editor = new FakeEditor(`${head}| ${' '.repeat(80)} |     |\n`, head.length + 82);
+            vi.spyOn(editor, 'transaction').mockImplementationOnce(() => undefined);
+            vi.spyOn(titles, 'materializeTitle').mockImplementation(async text => {
+                realign(editor, `${head}| ${url}${' '.repeat(20)} |     |\n`);
+                return { title: 'Example page', url: text };
+            });
+            vi.stubGlobal('navigator', { clipboard: { readText: async () => url } });
+
+            try {
+                await service.pasteProcessed(editor.asEditor(), INFO);
+                expect(editor.getValue()).toBe(`${head}| ${titled}${' '.repeat(20)} |     |\n`);
+            } finally {
+                vi.unstubAllGlobals();
+            }
+        });
+
+        it('leaves an older copy alone when the paste command is undone and the cell had not committed', async () => {
+            const { service } = build({ linkTitles: true, linkEnabled: false });
+            const doc = `| a | b |\n| --- | --- |\n|     | ${url} |\n`;
+            const editor = new FakeEditor(doc, doc.indexOf('|     |') + 2);
+            // A table cell applies the write after the call returns
+            const transaction = vi.spyOn(editor, 'transaction').mockImplementation(() => undefined);
+            vi.stubGlobal('navigator', { clipboard: { readText: async () => url } });
+
+            try {
+                await service.pasteProcessed(editor.asEditor(), INFO);
+                expect(editor.getValue()).toBe(doc);
+                expect(transaction).toHaveBeenCalledTimes(1);
+            } finally {
+                vi.unstubAllGlobals();
+            }
+        });
+    });
+
     it('shows title fetching progress and keeps the URL without running snippets when fetching fails', async () => {
         vi.useFakeTimers();
         const settings: BetterPasteSettings = {

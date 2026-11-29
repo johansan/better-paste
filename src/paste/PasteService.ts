@@ -282,6 +282,40 @@ function titleBoundaryIntact(value: string, offset: number, range: AsyncPasteRan
     return true;
 }
 
+/** Characters Obsidian may add or remove when it realigns a table around an edited cell. */
+const TABLE_LAYOUT_CHARACTERS = ' \t|-';
+
+/** Removes table padding, pipes and delimiter dashes so text compares equal before and after a realignment. */
+function withoutTableLayout(text: string): string {
+    return text.replace(/[ \t|-]+/g, '');
+}
+
+/**
+ * Finds inserted text after Obsidian realigned the table around it. A Live Preview cell
+ * commits after the paste and pads every row again, so the text before the range is the
+ * same apart from its layout while the offset can move any distance. An undone paste
+ * leaves fewer copies than the snapshot, otherwise an older copy in the next cell would
+ * be taken for it. A paste that added no copy, because it replaced a selection holding
+ * the same text, is not looked up, because the count cannot show that it was undone.
+ * Returns -1 for those and when anything but layout changed.
+ */
+function realignedOffset(value: string, range: AsyncPasteRange): number {
+    const { startOffset, inserted, valueBefore, valueAfter } = range;
+    const copies = (text: string): number => text.split(inserted).length - 1;
+    if (copies(valueAfter) <= copies(valueBefore) || copies(value) < copies(valueAfter)) return -1;
+
+    const prefix = withoutTableLayout(valueAfter.slice(0, startOffset));
+    if (!withoutTableLayout(value).startsWith(prefix)) return -1;
+
+    let prefixEnd = 0;
+    for (let matched = 0; matched < prefix.length; prefixEnd++) {
+        if (!TABLE_LAYOUT_CHARACTERS.includes(value[prefixEnd])) matched += 1;
+    }
+
+    const offset = value.indexOf(inserted, prefixEnd);
+    return offset >= 0 && withoutTableLayout(value.slice(prefixEnd, offset)) === '' ? offset : -1;
+}
+
 /** True when the clipboard carries exactly one image file. */
 export function isSingleImageFile(files: FileList | readonly File[]): boolean {
     const list = Array.from(files);
@@ -659,7 +693,10 @@ export class PasteService {
         // The rebase may reach back before the selection, to replace the destination's checkbox
         const insertFrom = selectedLink === null && localLink === null && rebased !== null ? rebased.from : fromOffset;
         const startOffset = this.insertAfterClipboardRead(editor, valueAtInvocation, insertFrom, toOffset, inserted);
-        const range = asyncPasteRange(startOffset, inserted, valueBefore, editor.getValue());
+        // A table cell commits after this call returns, so the editor cannot supply the new value yet
+        const replacedLength = valueBefore === valueAtInvocation ? toOffset - insertFrom : 0;
+        const valueAfter = valueBefore.slice(0, startOffset) + inserted + valueBefore.slice(startOffset + replacedLength);
+        const range = asyncPasteRange(startOffset, inserted, valueBefore, valueAfter);
 
         if (needsImages) {
             await this.runImagePass(editor, info, targetFile, () => targetFile?.path ?? '', range);
@@ -1246,7 +1283,8 @@ export class PasteService {
 
     /**
      * Replaces inserted text after awaited work. The recorded offset is used while everything
-     * before it is unchanged. Otherwise nearby context distinguishes it from older copies.
+     * before it is unchanged, or its counterpart when only table layout changed. Otherwise
+     * nearby context distinguishes it from older copies.
      */
     private replaceRange(
         editor: Editor,
@@ -1259,6 +1297,7 @@ export class PasteService {
 
         const originalPrefix = range.valueAfter.slice(0, startOffset);
         let offset = value.startsWith(originalPrefix) && value.startsWith(inserted, startOffset) ? startOffset : -1;
+        if (offset < 0) offset = realignedOffset(value, range);
         if (offset < 0) {
             const searchFrom = Math.max(0, startOffset - REALIGN_WINDOW);
             const searchTo = Math.min(value.length, startOffset + REALIGN_WINDOW);

@@ -51,6 +51,13 @@ export interface ReleaseNote {
 /** Newest first. A new release goes at the top. */
 const RELEASE_NOTES: ReleaseNote[] = [
     {
+        version: '1.0.19',
+        date: '2026-11-30',
+        fixed: [
+            'Fixed page titles not appearing when you pasted a link into a new table row and the note already had that link, or into the last rows of a long table [#74](https://github.com/johansan/better-paste/issues/74).'
+        ]
+    },
+    {
         version: '1.0.18',
         date: '2026-11-29',
         new: [
