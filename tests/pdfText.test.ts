@@ -24,6 +24,16 @@ const SOFT_HYPHEN = '\u00AD';
 const BULLET = '\u2022';
 const HYPHEN = '\u2010';
 const EM_DASH = '\u2014';
+// The spacing accents and letters LaTeX fonts put on the clipboard
+const ACUTE = '\u00B4';
+const GRAVE = '`';
+const CIRCUMFLEX = '\u02C6';
+const DIAERESIS = '\u00A8';
+const TILDE = '\u02DC';
+const RING = '\u02DA';
+const CARON = '\u02C7';
+const DOTLESS_I = '\u0131';
+const RIGHT_QUOTE = '\u2019';
 
 describe('cleanPdfText', () => {
     it('rejoins a hyphenated paragraph and drops the layout hyphens', () => {
@@ -254,6 +264,49 @@ describe('cleanPdfText', () => {
 
         expect(result.text).toBe('Just a clean line.');
         expect(result.changed).toBe(false);
+    });
+});
+
+describe('cleanPdfText accents', () => {
+    const ACCENTS = { removeFurniture: false, singleParagraph: false, repairAccents: true };
+
+    it('leaves split accents alone unless the repair is switched on', () => {
+        const input = `d${ACUTE}etecter apr${GRAVE}es`;
+        expect(cleanPdfText(input).text).toBe(input);
+        expect(cleanPdfText(input, { ...ACCENTS, repairAccents: false }).text).toBe(input);
+    });
+
+    it('merges the accents LaTeX fonts split from their letters', () => {
+        const input = `Cette approche permet de d${ACUTE}etecter les ${ACUTE}ev${ACUTE}enements rares ${GRAVE}a l${RIGHT_QUOTE}${ACUTE}echelle du r${ACUTE}eseau, m${CIRCUMFLEX}eme apr${GRAVE}es une r${ACUTE}e${ACUTE}evaluation na${DIAERESIS}${DOTLESS_I}ve.`;
+        expect(cleanPdfText(input, ACCENTS).text).toBe(
+            'Cette approche permet de d\u00E9tecter les \u00E9v\u00E9nements rares \u00E0 l\u2019\u00E9chelle du r\u00E9seau, m\u00EAme apr\u00E8s une r\u00E9\u00E9valuation na\u00EFve.'
+        );
+    });
+
+    it('merges the other spacing accents and the dotless i', () => {
+        expect(cleanPdfText(`Dvo${CARON}r${ACUTE}ak, Espa${TILDE}na, ${CIRCUMFLEX}${DOTLESS_I}le`, ACCENTS).text).toBe(
+            'Dvo\u0159\u00E1k, Espa\u00F1a, \u00EEle'
+        );
+    });
+
+    it('keeps an acute accent typed as an apostrophe, even before a vowel', () => {
+        const input = `It${ACUTE}s fine, y${ACUTE}all.`;
+        expect(cleanPdfText(input, ACCENTS).text).toBe(input);
+    });
+
+    it('keeps grave accents in text with code spans', () => {
+        const input = `Run ${GRAVE}ls${GRAVE} first, then apr${GRAVE}es.`;
+        expect(cleanPdfText(input, ACCENTS).text).toBe(input);
+    });
+
+    it('merges a grave that opens a word only beside other repaired accents', () => {
+        expect(cleanPdfText(`Pay ${GRAVE}a la carte.`, ACCENTS).text).toBe(`Pay ${GRAVE}a la carte.`);
+        expect(cleanPdfText(`d${ACUTE}ej${GRAVE}a vu ${GRAVE}a Paris`, ACCENTS).text).toBe('d\u00E9j\u00E0 vu \u00E0 Paris');
+    });
+
+    it('leaves a degree sign, a web address tilde and a pair with no accented letter', () => {
+        const input = `At 25${RING}C, 90${RING}apart, see http://example.edu/${TILDE}user and ${DIAERESIS}q.`;
+        expect(cleanPdfText(input, ACCENTS).text).toBe(input);
     });
 });
 

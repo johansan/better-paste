@@ -26,6 +26,7 @@ export const STRINGS_AR: TranslationStrings = {
         cleanSelection: 'تنظيف التحديد',
         cleanTerminal: 'تنظيف مخرجات الطرفية',
         cleanPdf: 'تنظيف نص PDF',
+        fetchTitle: 'جلب عنوان الرابط',
         runSnippet: 'تشغيل مقتطف',
         commasInside: 'نقل الفواصل إلى داخل علامات الاقتباس',
         commasOutside: 'نقل الفواصل إلى خارج علامات الاقتباس',
@@ -37,6 +38,7 @@ export const STRINGS_AR: TranslationStrings = {
         cleanupOn: 'المعالجة التلقائية مفعّلة',
         cleanupOff: 'المعالجة التلقائية معطّلة',
         selectTextFirst: 'حدّد نصًا أولًا',
+        noLinkAtCursor: 'ضع المؤشر على رابط أولًا',
         nothingToClean: 'لا شيء لتنظيفه',
         clipboardFailed: 'تعذّرت قراءة الحافظة',
         titleFailed: 'تعذّر جلب العنوان.',
@@ -177,6 +179,10 @@ export const STRINGS_AR: TranslationStrings = {
             titleFallbackChoiceDomain: 'ربط مع اسم النطاق',
             titleFallbackChoiceAddress: 'ربط مع عنوان الويب الكامل',
             titleFallbackAliases: ['احتياطي', 'فشل', 'مفقود', 'نطاق', 'عنوان', 'رابط markdown'],
+            skipSitesName: 'عدم جلب العناوين لهذه المواقع',
+            skipSitesDesc: 'تُلصَق روابط هذه المواقع دون جلب عنوان. أدخل موقعًا واحدًا في كل سطر، مثل «x.com»، ويشمل ذلك نطاقاته الفرعية.',
+            skipSitesAliases: ['تخطي', 'استثناء', 'تجاهل', 'قائمة حظر', 'موقع', 'نطاق'],
+            skipSitesInvalid: 'موقع غير صالح: {values}',
             cleaningName: 'تنظيف الروابط الملصقة',
             cleaningDesc: 'يزيل معاملات التتبّع من الروابط الملصقة:',
             cleaningAliases: ['url', 'تتبّع', 'utm', 'معاملات', 'استعلام', 'موقع', 'نطاق', 'youtube', 'استثناء'],
@@ -340,6 +346,7 @@ export const STRINGS_AR: TranslationStrings = {
     pdfModal: {
         furniture: 'إزالة أرقام الصفحات',
         singleParagraph: 'دمج الكل في فقرة واحدة',
+        accents: 'إصلاح علامات النبر المنفصلة عن حروفها',
         description:
             'يُعاد وصل الأسطر الملتفّة، وتُصلَح الكلمات المقسومة بشرطة، وتُحوَّل الحروف المركّبة إلى حروف عادية، وتُزال المسافات الزائدة.',
         preview: 'معاينة'

@@ -26,6 +26,7 @@ export const STRINGS_IT: TranslationStrings = {
         cleanSelection: 'Pulisci la selezione',
         cleanTerminal: 'Pulisci l’output del terminale',
         cleanPdf: 'Pulisci il testo PDF',
+        fetchTitle: 'Recupera il titolo del collegamento',
         runSnippet: 'Esegui snippet',
         commasInside: 'Sposta le virgole dentro le virgolette',
         commasOutside: 'Sposta le virgole fuori dalle virgolette',
@@ -37,6 +38,7 @@ export const STRINGS_IT: TranslationStrings = {
         cleanupOn: 'elaborazione automatica attiva',
         cleanupOff: 'elaborazione automatica disattivata',
         selectTextFirst: 'seleziona prima del testo',
+        noLinkAtCursor: 'posiziona prima il cursore su un collegamento',
         nothingToClean: 'niente da pulire',
         clipboardFailed: 'impossibile leggere gli appunti',
         titleFailed: 'impossibile recuperare il titolo.',
@@ -186,6 +188,11 @@ export const STRINGS_IT: TranslationStrings = {
             titleFallbackChoiceDomain: 'Collega con nome di dominio',
             titleFallbackChoiceAddress: 'Collega con indirizzo completo',
             titleFallbackAliases: ['fallback', 'fallito', 'mancante', 'dominio', 'titolo', 'collegamento markdown'],
+            skipSitesName: 'Salta i titoli per questi siti',
+            skipSitesDesc:
+                'I collegamenti a questi siti vengono incollati senza recuperare il titolo. Inserisci un sito per riga, ad esempio "x.com", che include anche i suoi sottodomini.',
+            skipSitesAliases: ['salta', 'escludi', 'ignora', 'lista di blocco', 'sito', 'dominio'],
+            skipSitesInvalid: 'Sito non valido: {values}',
             cleaningName: 'Pulisci i collegamenti incollati',
             cleaningDesc: 'Rimuove i parametri di tracciamento dai collegamenti incollati:',
             cleaningAliases: ['url', 'tracciamento', 'utm', 'parametri', 'query', 'sito', 'dominio', 'youtube', 'eccezione'],
@@ -309,6 +316,7 @@ export const STRINGS_IT: TranslationStrings = {
     pdfModal: {
         furniture: 'Rimuovi i numeri di pagina',
         singleParagraph: 'Unisci tutto in un solo paragrafo',
+        accents: 'Ripara gli accenti staccati dalle lettere',
         description:
             'Le righe spezzate vengono riunite, le parole divise dal trattino riparate, le legature convertite in lettere normali e gli spazi in eccesso rimossi.',
         preview: 'Anteprima'

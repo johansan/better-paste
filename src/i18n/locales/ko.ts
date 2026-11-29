@@ -26,6 +26,7 @@ export const STRINGS_KO: TranslationStrings = {
         cleanSelection: '선택 영역 정리',
         cleanTerminal: '터미널 출력 정리',
         cleanPdf: 'PDF 텍스트 정리',
+        fetchTitle: '링크 제목 가져오기',
         runSnippet: '스니펫 실행',
         commasInside: '쉼표를 따옴표 안으로 이동',
         commasOutside: '쉼표를 따옴표 밖으로 이동',
@@ -37,6 +38,7 @@ export const STRINGS_KO: TranslationStrings = {
         cleanupOn: '자동 처리 켜짐',
         cleanupOff: '자동 처리 꺼짐',
         selectTextFirst: '먼저 텍스트를 선택하세요',
+        noLinkAtCursor: '먼저 링크에 커서를 놓으세요',
         nothingToClean: '정리할 것이 없습니다',
         clipboardFailed: '클립보드를 읽지 못했습니다',
         titleFailed: '제목을 가져오지 못했습니다.',
@@ -165,6 +167,11 @@ export const STRINGS_KO: TranslationStrings = {
             titleFallbackChoiceDomain: '도메인 이름으로 링크',
             titleFallbackChoiceAddress: '전체 주소로 링크',
             titleFallbackAliases: ['대체', '실패', '누락', '도메인', '제목', 'markdown 링크'],
+            skipSitesName: '제목을 가져오지 않을 사이트',
+            skipSitesDesc:
+                '여기에 입력한 사이트의 링크는 제목을 가져오지 않고 붙여넣습니다. 한 줄에 사이트 하나씩 입력하세요. 예를 들어 x.com을 입력하면 하위 도메인도 포함됩니다.',
+            skipSitesAliases: ['건너뛰기', '제외', '무시', '차단 목록', '사이트', '도메인'],
+            skipSitesInvalid: '잘못된 사이트: {values}',
             cleaningName: '붙여넣은 링크 정리',
             cleaningDesc: '붙여넣은 링크에서 추적 매개변수를 제거합니다:',
             cleaningAliases: ['url', '추적', 'utm', '매개변수', '쿼리', '사이트', '도메인', 'youtube', '예외'],
@@ -286,6 +293,7 @@ export const STRINGS_KO: TranslationStrings = {
     pdfModal: {
         furniture: '페이지 번호 제거',
         singleParagraph: '모두 한 문단으로 합치기',
+        accents: '글자에서 떨어진 악센트 부호 복원',
         description: '줄바꿈된 줄을 다시 잇고, 하이픈으로 나뉜 단어를 복원하고, 합자를 일반 글자로 바꾸고, 불필요한 공백을 제거합니다.',
         preview: '미리보기'
     },

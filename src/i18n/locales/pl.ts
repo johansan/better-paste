@@ -26,6 +26,7 @@ export const STRINGS_PL: TranslationStrings = {
         cleanSelection: 'Wyczyść zaznaczenie',
         cleanTerminal: 'Wyczyść tekst z terminala',
         cleanPdf: 'Wyczyść tekst z pliku PDF',
+        fetchTitle: 'Pobierz tytuł odnośnika',
         runSnippet: 'Uruchom fragment',
         commasInside: 'Przenieś przecinki do cudzysłowów',
         commasOutside: 'Przenieś przecinki poza cudzysłowy',
@@ -37,6 +38,7 @@ export const STRINGS_PL: TranslationStrings = {
         cleanupOn: 'automatyczne przetwarzanie włączone',
         cleanupOff: 'automatyczne przetwarzanie wyłączone',
         selectTextFirst: 'najpierw zaznacz tekst',
+        noLinkAtCursor: 'najpierw umieść kursor na odnośniku',
         nothingToClean: 'nie ma czego czyścić',
         clipboardFailed: 'nie udało się odczytać schowka',
         titleFailed: 'nie udało się pobrać tytułu.',
@@ -177,6 +179,11 @@ export const STRINGS_PL: TranslationStrings = {
             titleFallbackChoiceDomain: 'Linkuj z nazwą domeny',
             titleFallbackChoiceAddress: 'Linkuj z pełnym adresem',
             titleFallbackAliases: ['zapasowy', 'niepowodzenie', 'brak', 'domena', 'tytuł', 'odnośnik markdown'],
+            skipSitesName: 'Pomijaj tytuły dla tych witryn',
+            skipSitesDesc:
+                'Odnośniki do tych witryn są wklejane bez pobierania tytułu. Wpisz w każdym wierszu jedną witrynę, na przykład „x.com”, co obejmuje też jej subdomeny.',
+            skipSitesAliases: ['pomiń', 'wyklucz', 'ignoruj', 'czarna lista', 'lista blokowanych', 'witryna', 'domena'],
+            skipSitesInvalid: 'Nieprawidłowa witryna: {values}',
             cleaningName: 'Czyść wklejane odnośniki',
             cleaningDesc: 'Usuwa parametry śledzące z wklejanych odnośników:',
             cleaningAliases: ['url', 'śledzenie', 'utm', 'parametry', 'zapytanie', 'witryna', 'domena', 'youtube', 'wyjątek'],
@@ -330,6 +337,7 @@ export const STRINGS_PL: TranslationStrings = {
     pdfModal: {
         furniture: 'Usuń numery stron',
         singleParagraph: 'Połącz wszystko w jeden akapit',
+        accents: 'Napraw znaki diakrytyczne oderwane od liter',
         description:
             'Zawinięte wiersze są łączone, wyrazy przedzielone łącznikiem naprawiane, ligatury zamieniane na zwykłe litery, a zbędne spacje usuwane.',
         preview: 'Podgląd'

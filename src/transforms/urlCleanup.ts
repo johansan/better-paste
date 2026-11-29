@@ -300,6 +300,12 @@ function hostMatchesRemoval(host: string, removal: DomainRemoval): boolean {
     return false;
 }
 
+/** True when `host` matches a site written the way a removal line names one, such as "x.com" or "google.*". */
+export function hostMatchesSite(host: string, site: string): boolean {
+    const { domain, anyTld } = normalizeDomain(site);
+    return domain.length > 0 && hostMatchesRemoval(host, { domain, anyTld, params: [] });
+}
+
 /** Sites disabled with a user line such as "!youtube.com", stored without any wildcard. */
 function disabledDomains(lines: readonly string[]): string[] {
     const disabled: string[] = [];

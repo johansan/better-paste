@@ -37,7 +37,7 @@ import { createStartDefinitions } from './pages/startPage';
  * Settings stored as a list of lines but edited as one text field. The control key carries
  * a suffix so the tab knows to convert between the two forms.
  */
-const LIST_KEYS = ['linkRemovals'] as const;
+const LIST_KEYS = ['linkRemovals', 'linkTitleSkipSites'] as const;
 type ListSettingKey = (typeof LIST_KEYS)[number];
 
 function isListControlKey(key: string): boolean {

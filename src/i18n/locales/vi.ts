@@ -26,6 +26,7 @@ export const STRINGS_VI: TranslationStrings = {
         cleanSelection: 'Dọn phần đã chọn',
         cleanTerminal: 'Dọn đầu ra terminal',
         cleanPdf: 'Dọn văn bản từ PDF',
+        fetchTitle: 'Lấy tiêu đề liên kết',
         runSnippet: 'Chạy đoạn mã',
         commasInside: 'Chuyển dấu phẩy vào trong dấu ngoặc kép',
         commasOutside: 'Chuyển dấu phẩy ra ngoài dấu ngoặc kép',
@@ -37,6 +38,7 @@ export const STRINGS_VI: TranslationStrings = {
         cleanupOn: 'đã bật xử lý tự động',
         cleanupOff: 'đã tắt xử lý tự động',
         selectTextFirst: 'hãy chọn văn bản trước',
+        noLinkAtCursor: 'hãy đặt con trỏ vào một liên kết trước',
         nothingToClean: 'không có gì để dọn',
         clipboardFailed: 'không đọc được bảng nhớ tạm',
         titleFailed: 'không lấy được tiêu đề.',
@@ -179,6 +181,11 @@ export const STRINGS_VI: TranslationStrings = {
             titleFallbackChoiceDomain: 'Liên kết kèm tên miền',
             titleFallbackChoiceAddress: 'Liên kết kèm địa chỉ đầy đủ',
             titleFallbackAliases: ['dự phòng', 'thất bại', 'thiếu', 'tên miền', 'tiêu đề', 'liên kết markdown'],
+            skipSitesName: 'Bỏ qua tiêu đề cho các trang web này',
+            skipSitesDesc:
+                'Liên kết đến các trang web này được dán mà không lấy tiêu đề. Nhập mỗi dòng một trang web, ví dụ x.com, bao gồm cả các tên miền phụ của trang web đó.',
+            skipSitesAliases: ['bỏ qua', 'loại trừ', 'phớt lờ', 'danh sách chặn', 'trang web', 'tên miền'],
+            skipSitesInvalid: 'Trang web không hợp lệ: {values}',
             cleaningName: 'Dọn liên kết đã dán',
             cleaningDesc: 'Loại bỏ tham số theo dõi khỏi liên kết đã dán:',
             cleaningAliases: ['url', 'theo dõi', 'utm', 'tham số', 'truy vấn', 'trang web', 'tên miền', 'youtube', 'ngoại lệ'],
@@ -300,6 +307,7 @@ export const STRINGS_VI: TranslationStrings = {
     pdfModal: {
         furniture: 'Xóa số trang',
         singleParagraph: 'Gộp tất cả thành một đoạn văn',
+        accents: 'Sửa dấu phụ bị tách khỏi chữ cái',
         description:
             'Các dòng bị ngắt được nối lại, từ bị tách bởi dấu gạch nối được sửa, chữ cái dính liền thành một ký tự được tách rời và khoảng trắng thừa bị xóa.',
         preview: 'Xem trước'

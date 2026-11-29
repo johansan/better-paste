@@ -40,7 +40,14 @@ import { format, strings } from '../src/i18n';
  * Settings the tab deliberately has no row for, because they are state the plugin keeps
  * rather than a choice the user makes.
  */
-const STORED_STATE_KEYS = ['lastShownVersion', 'imageLastSize', 'imageLastClass', 'pdfLastFurniture', 'pdfLastSingleParagraph'];
+const STORED_STATE_KEYS = [
+    'lastShownVersion',
+    'imageLastSize',
+    'imageLastClass',
+    'pdfLastFurniture',
+    'pdfLastSingleParagraph',
+    'pdfLastAccents'
+];
 
 /** Settings owned by a custom-rendered row rather than a declarative control. */
 const CUSTOM_RENDER_SETTING_KEYS = [
@@ -607,6 +614,12 @@ describe('settings values', () => {
         expect(plugin.settings.linkRemovals).toEqual(['fbclid', 'mine.example | source, ref']);
         expect(tab.getControlValue('linkRemovals.text')).toBe('fbclid\nmine.example | source, ref');
         expect(plugin.saveCount()).toBe(1);
+    });
+
+    it('stores the sites to skip as one line each', async () => {
+        await tab.setControlValue('linkTitleSkipSites.text', 'x.com\n\n  example.org  ');
+        expect(plugin.settings.linkTitleSkipSites).toEqual(['x.com', '  example.org']);
+        expect(tab.getControlValue('linkTitleSkipSites.text')).toBe('x.com\n  example.org');
     });
 
     it('bridges stable snippet toggle keys to the matching list entry', async () => {

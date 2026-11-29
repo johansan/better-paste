@@ -26,6 +26,7 @@ export const STRINGS_ID: TranslationStrings = {
         cleanSelection: 'Bersihkan pilihan',
         cleanTerminal: 'Bersihkan keluaran terminal',
         cleanPdf: 'Bersihkan teks PDF',
+        fetchTitle: 'Ambil judul tautan',
         runSnippet: 'Jalankan cuplikan',
         commasInside: 'Pindahkan koma ke dalam tanda kutip',
         commasOutside: 'Pindahkan koma ke luar tanda kutip',
@@ -37,6 +38,7 @@ export const STRINGS_ID: TranslationStrings = {
         cleanupOn: 'pemrosesan otomatis aktif',
         cleanupOff: 'pemrosesan otomatis nonaktif',
         selectTextFirst: 'pilih teks terlebih dahulu',
+        noLinkAtCursor: 'letakkan kursor pada tautan terlebih dahulu',
         nothingToClean: 'tidak ada yang perlu dibersihkan',
         clipboardFailed: 'tidak dapat membaca papan klip',
         titleFailed: 'tidak dapat mengambil judul.',
@@ -167,6 +169,11 @@ export const STRINGS_ID: TranslationStrings = {
             titleFallbackChoiceDomain: 'Buat tautan berisi nama domain',
             titleFallbackChoiceAddress: 'Buat tautan berisi alamat lengkap',
             titleFallbackAliases: ['cadangan', 'gagal', 'hilang', 'domain', 'judul', 'tautan markdown'],
+            skipSitesName: 'Lewati judul untuk situs berikut',
+            skipSitesDesc:
+                'Tautan ke situs berikut ditempel tanpa mengambil judul. Masukkan satu situs per baris, misalnya x.com, yang juga mencakup subdomainnya.',
+            skipSitesAliases: ['lewati', 'kecualikan', 'abaikan', 'daftar blokir', 'situs', 'domain'],
+            skipSitesInvalid: 'Situs tidak valid: {values}',
             cleaningName: 'Bersihkan tautan yang ditempel',
             cleaningDesc: 'Menghapus parameter pelacakan dari tautan yang ditempel:',
             cleaningAliases: ['url', 'pelacakan', 'utm', 'parameter', 'kueri', 'situs', 'domain', 'youtube', 'pengecualian'],
@@ -299,6 +306,7 @@ export const STRINGS_ID: TranslationStrings = {
     pdfModal: {
         furniture: 'Hapus nomor halaman',
         singleParagraph: 'Gabungkan semua menjadi satu paragraf',
+        accents: 'Perbaiki aksen yang terlepas dari hurufnya',
         description:
             'Baris yang terpotong disambung kembali, kata yang terbelah tanda hubung diperbaiki, ligatur diubah menjadi huruf biasa, dan spasi berlebih dihapus.',
         preview: 'Pratinjau'

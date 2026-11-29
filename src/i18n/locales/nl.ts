@@ -26,6 +26,7 @@ export const STRINGS_NL: TranslationStrings = {
         cleanSelection: 'Selectie opschonen',
         cleanTerminal: 'Terminaluitvoer opschonen',
         cleanPdf: 'PDF-tekst opschonen',
+        fetchTitle: 'Linktitel ophalen',
         runSnippet: 'Snippet uitvoeren',
         commasInside: 'Komma’s binnen de aanhalingstekens zetten',
         commasOutside: 'Komma’s buiten de aanhalingstekens zetten',
@@ -37,6 +38,7 @@ export const STRINGS_NL: TranslationStrings = {
         cleanupOn: 'automatische bewerking aan',
         cleanupOff: 'automatische bewerking uit',
         selectTextFirst: 'selecteer eerst tekst',
+        noLinkAtCursor: 'plaats eerst de cursor op een link',
         nothingToClean: 'niets op te schonen',
         clipboardFailed: 'kon het klembord niet lezen',
         titleFailed: 'kon de titel niet ophalen.',
@@ -184,6 +186,11 @@ export const STRINGS_NL: TranslationStrings = {
             titleFallbackChoiceDomain: 'Linken met domeinnaam',
             titleFallbackChoiceAddress: 'Linken met volledig adres',
             titleFallbackAliases: ['fallback', 'mislukt', 'ontbreekt', 'domein', 'titel', 'markdown-link'],
+            skipSitesName: 'Geen titels voor deze sites',
+            skipSitesDesc:
+                'Links naar deze sites worden geplakt zonder een titel op te halen. Voer één site per regel in, zoals "x.com". Subdomeinen tellen ook mee.',
+            skipSitesAliases: ['overslaan', 'uitsluiten', 'negeren', 'blokkeerlijst', 'site', 'domein'],
+            skipSitesInvalid: 'Ongeldige site: {values}',
             cleaningName: 'Geplakte links opschonen',
             cleaningDesc: 'Verwijdert trackingparameters uit geplakte links:',
             cleaningAliases: ['url', 'tracking', 'utm', 'parameters', 'query', 'site', 'domein', 'youtube', 'uitzondering'],
@@ -316,6 +323,7 @@ export const STRINGS_NL: TranslationStrings = {
     pdfModal: {
         furniture: 'Paginanummers verwijderen',
         singleParagraph: 'Alles samenvoegen tot één alinea',
+        accents: 'Losse accenten herstellen',
         description:
             'Afgebroken regels worden samengevoegd, afgebroken woorden hersteld, ligaturen omgezet in gewone letters en overtollige spaties verwijderd.',
         preview: 'Voorvertoning'

@@ -26,6 +26,7 @@ export const STRINGS_JA: TranslationStrings = {
         cleanSelection: '選択範囲を整える',
         cleanTerminal: 'ターミナル出力を整える',
         cleanPdf: 'PDFのテキストを整える',
+        fetchTitle: 'リンクのタイトルを取得',
         runSnippet: 'スニペットを実行',
         commasInside: 'カンマを引用符の内側に移動',
         commasOutside: 'カンマを引用符の外側に移動',
@@ -37,6 +38,7 @@ export const STRINGS_JA: TranslationStrings = {
         cleanupOn: '自動処理をオンにしました',
         cleanupOff: '自動処理をオフにしました',
         selectTextFirst: '先にテキストを選択してください',
+        noLinkAtCursor: '先にカーソルをリンクの上に置いてください',
         nothingToClean: '整えるものはありません',
         clipboardFailed: 'クリップボードを読み取れませんでした',
         titleFailed: 'タイトルを取得できませんでした。',
@@ -178,6 +180,11 @@ export const STRINGS_JA: TranslationStrings = {
             titleFallbackChoiceDomain: 'ドメイン名でリンク',
             titleFallbackChoiceAddress: 'アドレス全体でリンク',
             titleFallbackAliases: ['フォールバック', '失敗', '欠落', 'ドメイン', 'タイトル', 'markdown リンク'],
+            skipSitesName: 'タイトルを取得しないサイト',
+            skipSitesDesc:
+                'これらのサイトへのリンクは、タイトルを取得せずに貼り付けます。1 行に 1 サイトずつ入力します。例えば「x.com」と入力すると、そのサブドメインも対象になります。',
+            skipSitesAliases: ['スキップ', '除外', '無視', 'ブロックリスト', 'サイト', 'ドメイン'],
+            skipSitesInvalid: '無効なサイト: {values}',
             cleaningName: '貼り付けたリンクを整理',
             cleaningDesc: '貼り付けたリンクから追跡パラメーターを取り除きます:',
             cleaningAliases: ['url', '追跡', 'utm', 'パラメーター', 'クエリ', 'サイト', 'ドメイン', 'youtube', '例外'],
@@ -309,6 +316,7 @@ export const STRINGS_JA: TranslationStrings = {
     pdfModal: {
         furniture: 'ページ番号を削除',
         singleParagraph: 'すべてを1つの段落にまとめる',
+        accents: '文字から離れたアクセント記号を修復',
         description:
             '折り返された行をつなぎ直し、ハイフンで分割された単語を修復し、合字を通常の文字に変換し、余分なスペースを取り除きます。',
         preview: 'プレビュー'

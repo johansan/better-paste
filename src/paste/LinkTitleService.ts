@@ -22,7 +22,8 @@ import { escapeMarkdownDestination, extensionOfUrl } from './imageReferences';
 import { isDropboxShareUrl, titleProviderRequest } from './titleProviders';
 import type { TitleProviderRequest } from './titleProviders';
 import { IMAGE_EXTENSIONS, LINK_TITLE_MAX_PARALLEL, LINK_TITLE_TIMEOUT_SECONDS } from '../settings/constants';
-import { BLOCKQUOTE_PREFIX } from '../transforms/markdownRanges';
+import { BLOCKQUOTE_PREFIX, markdownCodeRanges, overlapsRange } from '../transforms/markdownRanges';
+import { hostMatchesSite, httpUrlRanges } from '../transforms/urlCleanup';
 
 /** Pages declaring more than this are skipped: no title is worth buffering them. */
 const MAX_PAGE_BYTES = 2 * 1024 * 1024;
@@ -115,11 +116,82 @@ export function standaloneWebUrlLines(text: string, options: StandaloneWebUrlLin
     return lines.length > 0 ? lines : null;
 }
 
+/** A link or bare web address in note text, and the address its title is fetched from. */
+export interface LinkInText {
+    start: number;
+    end: number;
+    url: string;
+}
+
+/**
+ * A Markdown link or image embed, with an optional quoted title. Labels may nest one level
+ * of brackets and destinations one level of parentheses, as page titles and Wikipedia
+ * addresses do.
+ */
+const MARKDOWN_LINK =
+    /(!?)\[(?:\\.|[^[\]\\\n]|\[(?:\\.|[^[\]\\\n])*\])*\]\((<[^<>\n]*>|(?:\\.|[^()\s\\]|\((?:\\.|[^()\s\\])*\))*)([ \t]+(?:"[^"\n]*"|'[^'\n]*'))?[ \t]*\)/g;
+
+/** Reads a Markdown link destination as one web address, or null when it is anything else. */
+function destinationUrl(destination: string): string | null {
+    const inner = destination.startsWith('<') && destination.endsWith('>') ? destination.slice(1, -1) : destination;
+    return standaloneWebUrl(inner.replace(/\\([!-/:-@[-`{-~])/g, '$1'));
+}
+
+/**
+ * Finds the Markdown link or bare web address that contains the range [from, to] on one
+ * line. An image embed or a link with a quoted title is not offered, because rewriting it
+ * as a titled link would drop the embed or the title. Code and every Markdown link hide
+ * the addresses inside them, so a bare address is never rewritten inside other syntax.
+ */
+export function linkAtRange(text: string, from: number, to: number): LinkInText | null {
+    const lineStart = text.lastIndexOf('\n', from - 1) + 1;
+    const newline = text.indexOf('\n', from);
+    const lineEnd = newline < 0 ? text.length : newline;
+    if (to > lineEnd) return null;
+
+    const line = text.slice(lineStart, lineEnd);
+    const contains = (start: number, end: number): boolean => start <= from - lineStart && to - lineStart <= end;
+    const found = (start: number, end: number, url: string | null): LinkInText | null =>
+        url === null ? null : { start: lineStart + start, end: lineStart + end, url };
+    // Read from the whole note, because a nested list item on its own looks like an indented code block
+    const code = markdownCodeRanges(text)
+        .filter(range => range.start < lineEnd && range.end > lineStart)
+        .map(range => ({ start: range.start - lineStart, end: range.end - lineStart }));
+    const taken = [...code];
+
+    for (const match of line.matchAll(MARKDOWN_LINK)) {
+        const start = match.index;
+        const end = start + match[0].length;
+        taken.push({ start, end });
+        // A link that starts inside code is code, while code inside a label still leaves a link
+        if (code.some(range => range.start <= start && start < range.end)) continue;
+        if (!contains(start, end)) continue;
+        return match[1] || match[3] !== undefined ? null : found(start, end, destinationUrl(match[2]));
+    }
+
+    for (const range of httpUrlRanges(line)) {
+        if (overlapsRange(taken, range.start, range.end)) continue;
+        // The angle brackets of an autolink go with it, so they do not end up around the titled link
+        const angled = line[range.start - 1] === '<' && line[range.end] === '>';
+        const start = angled ? range.start - 1 : range.start;
+        const end = angled ? range.end + 1 : range.end;
+        if (contains(start, end)) return found(start, end, standaloneWebUrl(line.slice(range.start, range.end)));
+    }
+
+    return null;
+}
+
 /** True when the path extension identifies a URL as an image without making a request. */
 export function isObviousImageUrl(url: string): boolean {
     if (isDropboxShareUrl(url)) return false;
     const extension = extensionOfUrl(url);
     return extension !== null && IMAGE_EXTENSIONS.includes(extension);
+}
+
+/** Returns the address when the text is exactly one web address that is not an obvious image. */
+function titleCandidate(text: string): string | null {
+    const url = standaloneWebUrl(text);
+    return url !== null && !isObviousImageUrl(url) ? url : null;
 }
 
 /** Reads and normalises the document title from an HTML response. */
@@ -239,19 +311,33 @@ export class LinkTitleService {
         }
     }
 
-    /** True when this paste is exactly one non-image web address and title fetching is on. */
+    /** True when this paste is exactly one non-image web address, title fetching is on and the site is not skipped. */
     hasWork(text: string): boolean {
         if (this.disposed || !this.getSettings().linkTitles) return false;
-        const url = standaloneWebUrl(text);
-        return url !== null && !isObviousImageUrl(url);
+        const url = titleCandidate(text);
+        return url !== null && !this.skipsSite(url);
     }
 
-    /** True when the paste is solely URL lines and is not owned by the single-link path. */
+    /** True when this paste is one web address that would get a title if its site were not skipped. */
+    skipsTitle(text: string): boolean {
+        if (this.disposed || !this.getSettings().linkTitles) return false;
+        const url = titleCandidate(text);
+        return url !== null && this.skipsSite(url);
+    }
+
+    /** True when the paste is solely URL lines, at least one of them on a site that is not skipped. */
     hasBatchWork(text: string): boolean {
-        return !this.disposed && this.getSettings().linkTitles && standaloneWebUrlLines(text) !== null;
+        if (this.disposed || !this.getSettings().linkTitles) return false;
+        return standaloneWebUrlLines(text)?.some(line => !this.skipsSite(line.url)) ?? false;
     }
 
-    /** Fetches distinct URL titles with bounded concurrency and restores line order. */
+    /** True when the address is on a site listed under the sites to skip. */
+    private skipsSite(url: string): boolean {
+        const host = new URL(url).hostname.toLowerCase();
+        return this.getSettings().linkTitleSkipSites.some(site => hostMatchesSite(host, site));
+    }
+
+    /** Fetches distinct URL titles with bounded concurrency and restores line order. Skipped sites come back null. */
     async materializeTitles(
         text: string,
         options: StandaloneWebUrlLinesOptions = {}
@@ -301,11 +387,15 @@ export class LinkTitleService {
         }
     }
 
-    /** Returns the raw title and address for final Markdown formatting, or null on failure. */
-    async materializeTitle(text: string): Promise<{ title: string; url: string } | null> {
-        if (!this.hasWork(text)) return null;
-        const url = standaloneWebUrl(text);
-        if (url === null) return null;
+    /**
+     * Returns the raw title and address for final Markdown formatting, or null on failure.
+     * An explicit request comes from the fetch title command, which runs whether automatic
+     * titles are on or the site is skipped, because the user asked for this title by name.
+     */
+    async materializeTitle(text: string, explicit = false): Promise<{ title: string; url: string } | null> {
+        if (this.disposed) return null;
+        const url = titleCandidate(text);
+        if (url === null || (!explicit && !this.hasWork(url))) return null;
 
         // One deadline covers the provider, HEAD and GET legs together, so a stalled
         // request cannot stretch the wait past the documented limit.

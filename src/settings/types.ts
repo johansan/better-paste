@@ -87,6 +87,8 @@ export interface BetterPasteSettings {
     linkTitles: boolean;
     /** Label to use when a pasted web address has no fetched title. */
     linkTitleFallback: 'off' | 'domain' | 'address';
+    /** Sites whose pasted links stay plain addresses, written like the site of a removal line. */
+    linkTitleSkipSites: string[];
     /** Global and domain-specific parameter removals defined by the user. */
     linkRemovals: string[];
 
@@ -123,4 +125,5 @@ export interface BetterPasteSettings {
     /** The toggles picked in the last PDF cleanup dialog, preselected in the next one. */
     pdfLastFurniture: boolean;
     pdfLastSingleParagraph: boolean;
+    pdfLastAccents: boolean;
 }

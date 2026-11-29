@@ -40,6 +40,7 @@ export const STRINGS_EN = {
         cleanSelection: 'Clean up selection',
         cleanTerminal: 'Clean up terminal output',
         cleanPdf: 'Clean up PDF text',
+        fetchTitle: 'Fetch link title',
         runSnippet: 'Run snippet',
         commasInside: 'Move commas inside quotes',
         commasOutside: 'Move commas outside quotes',
@@ -52,6 +53,7 @@ export const STRINGS_EN = {
         cleanupOn: 'automatic processing on',
         cleanupOff: 'automatic processing off',
         selectTextFirst: 'select some text first',
+        noLinkAtCursor: 'place the cursor on a link first',
         nothingToClean: 'nothing to clean up',
         clipboardFailed: 'could not read the clipboard',
         titleFailed: 'could not fetch the title.',
@@ -183,6 +185,11 @@ export const STRINGS_EN = {
             titleFallbackChoiceDomain: 'Link with domain name',
             titleFallbackChoiceAddress: 'Link with full address',
             titleFallbackAliases: ['fallback', 'failed', 'missing', 'domain', 'title', 'markdown link'],
+            skipSitesName: 'Skip titles for these sites',
+            skipSitesDesc:
+                'Pastes links to these sites without fetching a title. Enter one site per line, such as "x.com", which also covers its subdomains.',
+            skipSitesAliases: ['skip', 'exclude', 'ignore', 'blocklist', 'blacklist', 'site', 'domain', 'twitter'],
+            skipSitesInvalid: 'Invalid site: {values}',
             cleaningName: 'Clean pasted links',
             cleaningDesc: 'Removes tracking parameters from pasted links:',
             cleaningAliases: ['url', 'tracking', 'utm', 'parameters', 'query', 'site', 'domain', 'youtube', 'exception'],
@@ -317,6 +324,7 @@ export const STRINGS_EN = {
     pdfModal: {
         furniture: 'Remove page numbers',
         singleParagraph: 'Join everything into one paragraph',
+        accents: 'Repair accents split from their letters',
         description: 'Rejoins wrapped lines, repairs hyphenated words, turns ligatures into plain letters and removes extra spaces.',
         preview: 'Preview'
     },

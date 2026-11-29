@@ -51,6 +51,18 @@ export interface ReleaseNote {
 /** Newest first. A new release goes at the top. */
 const RELEASE_NOTES: ReleaseNote[] = [
     {
+        version: '1.0.18',
+        date: '2026-11-29',
+        new: [
+            'You can now fetch the title for a link again with the new command ==Fetch link title==. Put the cursor on a link or a bare URL and run it [#70](https://github.com/johansan/better-paste/issues/70).',
+            'You can now list sites whose links should be pasted without a title, such as x.com [#67](https://github.com/johansan/better-paste/issues/67).',
+            'You can now paste a wikilink over selected text, and the selected text becomes its label [#58](https://github.com/johansan/better-paste/issues/58).'
+        ],
+        improved: [
+            'Added a switch to ==Clean up PDF text== that puts back accents older LaTeX papers split from their letters, so `d´etecter` becomes `détecter` [#63](https://github.com/johansan/better-paste/issues/63).'
+        ]
+    },
+    {
         version: '1.0.17',
         date: '2026-09-26',
         fixed: [

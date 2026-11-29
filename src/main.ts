@@ -149,6 +149,14 @@ export default class BetterPastePlugin extends Plugin {
         });
 
         this.addCommand({
+            id: 'selection-fetch-title',
+            name: strings.commands.fetchTitle,
+            editorCallback: (editor: Editor, info: MarkdownView | MarkdownFileInfo) => {
+                void this.pasteService.fetchLinkTitle(editor, info);
+            }
+        });
+
+        this.addCommand({
             id: 'selection-run-snippet',
             name: strings.commands.runSnippet,
             editorCheckCallback: (checking: boolean, editor: Editor) => {
@@ -251,13 +259,15 @@ export default class BetterPastePlugin extends Plugin {
                 text,
                 {
                     removeFurniture: this.settings.pdfLastFurniture,
-                    singleParagraph: this.settings.pdfLastSingleParagraph
+                    singleParagraph: this.settings.pdfLastSingleParagraph,
+                    repairAccents: this.settings.pdfLastAccents
                 },
                 options => {
                     this.pdfModal = null;
                     if (options) {
                         this.settings.pdfLastFurniture = options.removeFurniture;
                         this.settings.pdfLastSingleParagraph = options.singleParagraph;
+                        this.settings.pdfLastAccents = options.repairAccents;
                         void this.saveSettings();
                     }
                     resolve(options);

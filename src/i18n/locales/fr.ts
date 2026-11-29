@@ -26,6 +26,7 @@ export const STRINGS_FR: TranslationStrings = {
         cleanSelection: 'Nettoyer la sélection',
         cleanTerminal: 'Nettoyer la sortie de terminal',
         cleanPdf: 'Nettoyer le texte PDF',
+        fetchTitle: 'Récupérer le titre du lien',
         runSnippet: 'Exécuter un extrait',
         commasInside: 'Placer les virgules à l’intérieur des guillemets',
         commasOutside: 'Placer les virgules à l’extérieur des guillemets',
@@ -37,6 +38,7 @@ export const STRINGS_FR: TranslationStrings = {
         cleanupOn: 'traitement automatique activé',
         cleanupOff: 'traitement automatique désactivé',
         selectTextFirst: 'sélectionnez d’abord du texte',
+        noLinkAtCursor: 'placez d’abord le curseur sur un lien',
         nothingToClean: 'rien à nettoyer',
         clipboardFailed: 'impossible de lire le presse-papiers',
         titleFailed: 'impossible de récupérer le titre.',
@@ -184,6 +186,11 @@ export const STRINGS_FR: TranslationStrings = {
             titleFallbackChoiceDomain: 'Lier avec le nom de domaine',
             titleFallbackChoiceAddress: 'Lier avec l’adresse complète',
             titleFallbackAliases: ['repli', 'échec', 'manquant', 'domaine', 'titre', 'lien markdown'],
+            skipSitesName: 'Ignorer les titres pour ces sites',
+            skipSitesDesc:
+                'Les liens vers ces sites sont collés sans récupérer de titre. Saisissez un site par ligne, par exemple « x.com », sous-domaines compris.',
+            skipSitesAliases: ['ignorer', 'exclure', 'liste de blocage', 'site', 'domaine'],
+            skipSitesInvalid: 'Site non valide : {values}',
             cleaningName: 'Nettoyer les liens collés',
             cleaningDesc: 'Supprime les paramètres de suivi des liens collés :',
             cleaningAliases: ['url', 'suivi', 'utm', 'paramètres', 'requête', 'site', 'domaine', 'youtube', 'exception'],
@@ -306,6 +313,7 @@ export const STRINGS_FR: TranslationStrings = {
     pdfModal: {
         furniture: 'Supprimer les numéros de page',
         singleParagraph: 'Tout regrouper en un seul paragraphe',
+        accents: 'Réparer les accents détachés des lettres',
         description:
             "Les lignes coupées sont réunies, les mots coupés par un trait d'union réparés, les ligatures converties en lettres simples et les espaces superflus supprimés.",
         preview: 'Aperçu'

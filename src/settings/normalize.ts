@@ -156,6 +156,7 @@ export function normalizeSettings(raw: unknown): BetterPasteSettings {
         linkEnabled: asBoolean(data.linkEnabled, defaults.linkEnabled),
         linkTitles: asBoolean(data.linkTitles, defaults.linkTitles),
         linkTitleFallback: asLinkTitleFallback(data.linkTitleFallback),
+        linkTitleSkipSites: asStringArray(data.linkTitleSkipSites),
         // The former linkRules field held parameter keep-lists. It cannot be migrated
         // because interpreting those names as removals would reverse the user's intent.
         linkRemovals: asStringArray(data.linkRemovals),
@@ -171,7 +172,8 @@ export function normalizeSettings(raw: unknown): BetterPasteSettings {
         lastShownVersion: normalizeVersion(data.lastShownVersion),
 
         pdfLastFurniture: asBoolean(data.pdfLastFurniture, defaults.pdfLastFurniture),
-        pdfLastSingleParagraph: asBoolean(data.pdfLastSingleParagraph, defaults.pdfLastSingleParagraph)
+        pdfLastSingleParagraph: asBoolean(data.pdfLastSingleParagraph, defaults.pdfLastSingleParagraph),
+        pdfLastAccents: asBoolean(data.pdfLastAccents, defaults.pdfLastAccents)
     };
 }
 
@@ -212,16 +214,26 @@ export function findInvalidRemovalRules(value: string): string[] {
                       .map(param => param.trim())
                       .filter(param => param.length > 0);
 
-        // "*.example.com" and "example.*" are both accepted spellings
         const anyTld = site.endsWith('.*');
         const domain = (anyTld ? site.slice(0, -2) : site).replace(/^\*\./, '');
-
-        const labels = /^[a-z0-9-]+(\.[a-z0-9-]+)*$/i.test(domain);
         // A site rule accepts a single-label intranet host. A disable line needs a dot or
         // a wildcard because every shipped removal it could reach names a public site.
-        const looksLikeDomain = labels && (!disabled || anyTld || domain.includes('.'));
+        const looksLikeDomain = isSitePattern(site) && (!disabled || anyTld || domain.includes('.'));
         if (!looksLikeDomain || (disabled ? separator >= 0 : params.length === 0)) invalid.push(trimmed);
     }
 
     return invalid;
+}
+
+/** True for a host name, where "*.example.com" and "example.*" are both accepted spellings. */
+function isSitePattern(site: string): boolean {
+    const domain = (site.endsWith('.*') ? site.slice(0, -2) : site).replace(/^\*\./, '');
+    return /^[a-z0-9-]+(\.[a-z0-9-]+)*$/i.test(domain);
+}
+
+/** Reports lines of a site list that do not name a site, so the settings UI can flag them. */
+export function findInvalidSites(value: string): string[] {
+    return parseLines(value)
+        .map(line => line.trim())
+        .filter(line => !line.startsWith('#') && !isSitePattern(line));
 }

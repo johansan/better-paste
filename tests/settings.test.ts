@@ -17,7 +17,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { findInvalidRemovalRules, normalizeSettings, parseLines } from '../src/settings/normalize';
+import { findInvalidRemovalRules, findInvalidSites, normalizeSettings, parseLines } from '../src/settings/normalize';
 import { DEFAULT_SETTINGS } from '../src/settings/defaults';
 import {
     DEFAULT_BLANK_LINES_SNIPPET_RULES,
@@ -249,6 +249,13 @@ describe('parseLines and rule validation', () => {
 
     it('ignores comments when validating', () => {
         expect(findInvalidRemovalRules('# just a note about things')).toEqual([]);
+    });
+
+    it('accepts sites to skip in the removal site syntax and flags anything else', () => {
+        expect(findInvalidSites('x.com\n*.example.org\ngoogle.*\nintranet\n# a note')).toEqual([]);
+        expect(findInvalidSites('https://x.com\nx.com | ref\ntwo words')).toEqual(['https://x.com', 'x.com | ref', 'two words']);
+        expect(normalizeSettings({ linkTitleSkipSites: ['x.com', 3] }).linkTitleSkipSites).toEqual(['x.com']);
+        expect(normalizeSettings({}).linkTitleSkipSites).toEqual([]);
     });
 });
 

@@ -26,6 +26,7 @@ export const STRINGS_RU: TranslationStrings = {
         cleanSelection: 'Очистить выделение',
         cleanTerminal: 'Очистить вывод терминала',
         cleanPdf: 'Очистить текст из PDF',
+        fetchTitle: 'Получить заголовок ссылки',
         runSnippet: 'Выполнить сниппет',
         commasInside: 'Перенести запятые внутрь кавычек',
         commasOutside: 'Перенести запятые за кавычки',
@@ -37,6 +38,7 @@ export const STRINGS_RU: TranslationStrings = {
         cleanupOn: 'автоматическая обработка включена',
         cleanupOff: 'автоматическая обработка выключена',
         selectTextFirst: 'сначала выделите текст',
+        noLinkAtCursor: 'сначала поставьте курсор на ссылку',
         nothingToClean: 'очищать нечего',
         clipboardFailed: 'не удалось прочитать буфер обмена',
         titleFailed: 'не удалось получить заголовок.',
@@ -189,6 +191,11 @@ export const STRINGS_RU: TranslationStrings = {
             titleFallbackChoiceDomain: 'Вставлять ссылку с именем домена',
             titleFallbackChoiceAddress: 'Вставлять ссылку с полным адресом',
             titleFallbackAliases: ['запасной вариант', 'не удалось', 'отсутствует', 'домен', 'заголовок', 'ссылка markdown'],
+            skipSitesName: 'Не получать заголовки для этих сайтов',
+            skipSitesDesc:
+                'Ссылки на эти сайты вставляются без получения заголовка. Укажите по одному сайту в строке, например «x.com». Поддомены тоже учитываются.',
+            skipSitesAliases: ['пропустить', 'исключить', 'игнорировать', 'чёрный список', 'сайт', 'домен'],
+            skipSitesInvalid: 'Недопустимый сайт: {values}',
             cleaningName: 'Очищать вставленные ссылки',
             cleaningDesc: 'Удаляет параметры отслеживания из вставленных ссылок:',
             cleaningAliases: ['url', 'отслеживание', 'utm', 'параметры', 'запрос', 'сайт', 'домен', 'youtube', 'исключение'],
@@ -352,6 +359,7 @@ export const STRINGS_RU: TranslationStrings = {
     pdfModal: {
         furniture: 'Убрать номера страниц',
         singleParagraph: 'Объединить всё в один абзац',
+        accents: 'Восстановить диакритические знаки, оторванные от букв',
         description:
             'Перенесённые строки соединяются, разорванные дефисом слова восстанавливаются, лигатуры заменяются обычными буквами, а лишние пробелы удаляются.',
         preview: 'Предпросмотр'

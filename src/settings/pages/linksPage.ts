@@ -19,7 +19,7 @@
 import type { Setting, SettingDefinitionItem, SettingGroupItem } from 'obsidian';
 import { LINK_REMOVALS_UPDATED, SHIPPED_PARAM_REMOVALS, TRACKING_PARAMS } from '../constants';
 import { DEFAULT_SETTINGS } from '../defaults';
-import { findInvalidRemovalRules } from '../normalize';
+import { findInvalidRemovalRules, findInvalidSites } from '../normalize';
 import { buildUrlCleanupOptions, cleanUrl } from '../../transforms/urlCleanup';
 import { formatTitledLink, linkTitleFallbackLabel } from '../../paste/LinkTitleService';
 import type { BetterPasteSettings } from '../types';
@@ -93,6 +93,9 @@ const URL_SAMPLE = 'https://support.claude.com/en/articles/16266773-how-claude-m
 
 /** Placeholder for the removal list, which is a rule rather than a sentence. */
 const REMOVAL_PLACEHOLDER = 'fbclid\nexample.com | source, ref';
+
+/** Placeholder for the sites whose links keep their plain address. */
+const SKIP_SITES_PLACEHOLDER = 'x.com\nexample.com';
 
 /** Contribution page. The rule text stays in the fragment until the user submits the form. */
 const CONTRIBUTION_URL = 'https://betterpaste.md/contribute/';
@@ -179,6 +182,24 @@ export function createLinkLandingDefinitions(
                         return context.saveSettings();
                     });
                 });
+            }
+        },
+        {
+            name: text.skipSitesName,
+            desc: text.skipSitesDesc,
+            aliases: aliases(source => source.settings.links.skipSitesAliases),
+            visible: () => context.settings().linkTitles,
+            control: {
+                type: 'textarea',
+                key: `linkTitleSkipSites${LIST_KEY_SUFFIX}`,
+                rows: 3,
+                placeholder: SKIP_SITES_PLACEHOLDER,
+                defaultValue: '',
+                validate: value => {
+                    const invalid = findInvalidSites(typeof value === 'string' ? value : '');
+                    if (invalid.length === 0) return;
+                    return format(text.skipSitesInvalid, { values: invalid.slice(0, INVALID_RULES_SHOWN).join(', ') });
+                }
             }
         },
         createUrlSnippetsPage(context, registerSnippetEditListener),

@@ -61,6 +61,7 @@ import {
     escapeLinkTitle,
     formatTitledLink,
     isObviousImageUrl,
+    linkAtRange,
     linkTitleFallbackLabel,
     obsidianUrlTitle,
     standaloneAppUrl,
@@ -146,6 +147,35 @@ function isFrontmatterValueSlot(content: string, start: number, end: number): bo
 function linkFromSelection(selection: string, clipboardText: string, url: string): string | null {
     if (!selection.trim() || selection === clipboardText || selection === url) return null;
     return `[${escapeLinkTitle(selection)}](${escapeMarkdownDestination(url)})`;
+}
+
+/**
+ * Labels a pasted wikilink with the selected text, replacing any label it carried. In a
+ * table the pipe is escaped, because a bare one would end the cell.
+ */
+function wikilinkFromSelection(selection: string, clipboardText: string, pasted: string, content: string, offset: number): string | null {
+    // A copied table link carries an escaped pipe, which the optional backslash drops
+    const target = /^\[\[([^[\]|\n]+?)\\?(?:\|[^[\]\n]*)?\]\]$/.exec(pasted)?.[1];
+    if (!target || !selection.trim() || selection === clipboardText || /\n|\[\[|\]\]/.test(selection)) return null;
+    return `[[${target}${isTableRow(content, offset) ? '\\|' : '|'}${selection}]]`;
+}
+
+/** True for a table's delimiter row, such as "| --- | :-: |" or "--- | ---". */
+function isDelimiterRow(line: string): boolean {
+    return line.includes('|') && line.includes('-') && /^[\s|:-]+$/.test(line);
+}
+
+/**
+ * True when the line holding `offset` belongs to a Markdown table: it and every line
+ * between it and a delimiter row contain a pipe. Rows may leave out the outer pipes.
+ */
+function isTableRow(text: string, offset: number): boolean {
+    const lines = text.split('\n');
+    const index = text.slice(0, offset).split('\n').length - 1;
+    if (!lines[index].includes('|')) return false;
+    for (let at = index; at >= 0 && lines[at].includes('|'); at--) if (isDelimiterRow(lines[at])) return true;
+    for (let at = index + 1; at < lines.length && lines[at].includes('|'); at++) if (isDelimiterRow(lines[at])) return true;
+    return false;
 }
 
 /** True when the character at `index` is escaped by an odd run of backslashes. */
@@ -436,8 +466,15 @@ export class PasteService {
         const localSubject = localTitle ? formatTitledLink(localTitle.title, localTitle.url) : null;
         const localLink = localSubject ? composeTitledLink(localSubject, applyTextSnippets(localSubject, settings.urlSnippets).text) : null;
         const appUrl = allowLinkTitle && settings.linkTitles ? standaloneAppUrl(result.text) : null;
-        const selectionUrl = needsTitle ? result.text : (localTitle?.url ?? appUrl);
-        const selectedLink = selectionUrl ? linkFromSelection(editor.getSelection(), plain, selectionUrl) : null;
+        // A skipped site gets no title, but selected text still becomes its label
+        const selectionUrl =
+            needsTitle || (allowLinkTitle && this.titles.skipsTitle(result.text)) ? result.text : (localTitle?.url ?? appUrl);
+        const selection = editor.getSelection();
+        const selectedLink = selectionUrl
+            ? linkFromSelection(selection, plain, selectionUrl)
+            : allowLinkTitle && settings.linkTitles
+              ? wikilinkFromSelection(selection, plain, result.text, valueBefore, startOffset)
+              : null;
         // A document transform takes the paste over because it can change clean text on its own
         if (
             rebased === null &&
@@ -607,9 +644,17 @@ export class PasteService {
         const localLink = localSubject ? composeTitledLink(localSubject, applyTextSnippets(localSubject, settings.urlSnippets).text) : null;
         const appUrl = allowLinkTitle && settings.linkTitles ? standaloneAppUrl(result.text) : null;
         const invocationSelection = valueAtInvocation.slice(fromOffset, toOffset);
-        const selectionUrl = needsTitle ? result.text : (localTitle?.url ?? appUrl);
+        // A skipped site gets no title, but selected text still becomes its label
+        const selectionUrl =
+            needsTitle || (allowLinkTitle && this.titles.skipsTitle(result.text)) ? result.text : (localTitle?.url ?? appUrl);
         const selectedLink =
-            selectionUrl && valueBefore === valueAtInvocation ? linkFromSelection(invocationSelection, clipboardText, selectionUrl) : null;
+            valueBefore !== valueAtInvocation
+                ? null
+                : selectionUrl
+                  ? linkFromSelection(invocationSelection, clipboardText, selectionUrl)
+                  : allowLinkTitle && settings.linkTitles
+                    ? wikilinkFromSelection(invocationSelection, clipboardText, result.text, valueAtInvocation, fromOffset)
+                    : null;
         const inserted = selectedLink ?? localLink ?? rebased?.inserted ?? quoted ?? result.text;
         // The rebase may reach back before the selection, to replace the destination's checkbox
         const insertFrom = selectedLink === null && localLink === null && rebased !== null ? rebased.from : fromOffset;
@@ -708,6 +753,45 @@ export class PasteService {
     /** Command handler: places commas next to closing quotes in the current selection. */
     placeCommas(editor: Editor, placement: TextCommaPlacement): void {
         this.applyToSelection(editor, selection => applyCommaPlacement(selection, placement));
+    }
+
+    /**
+     * Command handler: fetches the title for the link or web address at the cursor, or
+     * around the selection, and rewrites it as a titled link with the link snippets
+     * applied. A failed fetch leaves the link as it stands, because replacing a label the
+     * user may have written with a fallback would lose it.
+     */
+    async fetchLinkTitle(editor: Editor, info: MarkdownView | MarkdownFileInfo): Promise<void> {
+        const value = editor.getValue();
+        const from = editor.posToOffset(editor.getCursor('from'));
+        const to = editor.posToOffset(editor.getCursor('to'));
+        const link = editor.listSelections().length === 1 && !isInsideVerbatimContext(value, from) ? linkAtRange(value, from, to) : null;
+        if (link === null) {
+            new Notice(format(strings.notices.prefix, { message: strings.notices.noLinkAtCursor }));
+            return;
+        }
+
+        const targetFile = info.file;
+        const range = asyncPasteRange(link.start, value.slice(link.start, link.end), value, value);
+        this.pendingRanges.add(range);
+        const progress = this.showTitleProgress(strings.notices.fetchingTitle);
+        try {
+            const materialized = await this.titles.materializeTitle(link.url, true);
+            if (!this.canEdit(info, targetFile)) return;
+            if (materialized === null) {
+                this.hideTitleProgress(progress);
+                showNotice(format(strings.notices.prefix, { message: strings.notices.titleFailed }), { variant: 'warning' });
+                return;
+            }
+
+            const next = this.composeTitleLink(materialized.title, materialized.url);
+            if (next !== null && next !== range.inserted) {
+                this.replaceRange(editor, range, next, (current, offset) => titleBoundaryIntact(current, offset, range));
+            }
+        } finally {
+            this.hideTitleProgress(progress);
+            this.pendingRanges.delete(range);
+        }
     }
 
     /** Replaces the selection with a transform's output, with the shared notices. */
@@ -985,6 +1069,8 @@ export class PasteService {
                 const parts = lines[resultIndex];
                 const result = materialized[resultIndex];
                 resultIndex += 1;
+                // A skipped site keeps its plain address and is not a failed fetch
+                if (this.titles.skipsTitle(parts.url)) return line;
                 if (result === null) failed += 1;
                 const link = this.composeTitleLink(result?.title ?? null, result?.url ?? parts.url);
                 return link === null ? line : `${parts.leading}${link}${parts.trailing}`;

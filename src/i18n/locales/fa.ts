@@ -26,6 +26,7 @@ export const STRINGS_FA: TranslationStrings = {
         cleanSelection: 'پاک‌سازی متن انتخاب‌شده',
         cleanTerminal: 'پاک‌سازی خروجی پایانه',
         cleanPdf: 'پاک‌سازی متن PDF',
+        fetchTitle: 'دریافت عنوان پیوند',
         runSnippet: 'اجرای قطعه',
         commasInside: 'انتقال ویرگول‌ها به داخل گیومه',
         commasOutside: 'انتقال ویرگول‌ها به خارج از گیومه',
@@ -37,6 +38,7 @@ export const STRINGS_FA: TranslationStrings = {
         cleanupOn: 'پردازش خودکار روشن است',
         cleanupOff: 'پردازش خودکار خاموش است',
         selectTextFirst: 'ابتدا متنی را انتخاب کنید',
+        noLinkAtCursor: 'ابتدا مکان‌نما را روی یک پیوند قرار دهید',
         nothingToClean: 'چیزی برای پاک‌سازی نیست',
         clipboardFailed: 'خواندن حافظه موقت ممکن نشد',
         titleFailed: 'دریافت عنوان ممکن نشد.',
@@ -174,6 +176,11 @@ export const STRINGS_FA: TranslationStrings = {
             titleFallbackChoiceDomain: 'پیوند با نام دامنه',
             titleFallbackChoiceAddress: 'پیوند با نشانی کامل',
             titleFallbackAliases: ['جایگزین', 'ناموفق', 'ناموجود', 'دامنه', 'عنوان', 'پیوند markdown'],
+            skipSitesName: 'عدم دریافت عنوان برای این وب‌گاه‌ها',
+            skipSitesDesc:
+                'پیوندهای این وب‌گاه‌ها بدون دریافت عنوان چسبانده می‌شوند. در هر خط یک وب‌گاه وارد کنید، مانند x.com، که زیردامنه‌های آن را هم در بر می‌گیرد.',
+            skipSitesAliases: ['رد کردن', 'استثنا', 'نادیده گرفتن', 'فهرست مسدود', 'وب‌گاه', 'سایت', 'دامنه'],
+            skipSitesInvalid: 'وب‌گاه نامعتبر: {values}',
             cleaningName: 'پاک‌سازی پیوندهای چسبانده‌شده',
             cleaningDesc: 'پارامترهای ردیابی را از پیوندهای چسبانده‌شده حذف می‌کند:',
             cleaningAliases: ['url', 'ردیابی', 'utm', 'پارامتر', 'پرس‌وجو', 'وب‌گاه', 'دامنه', 'youtube', 'استثنا'],
@@ -297,6 +304,7 @@ export const STRINGS_FA: TranslationStrings = {
     pdfModal: {
         furniture: 'حذف شماره صفحه‌ها',
         singleParagraph: 'ادغام همه در یک پاراگراف',
+        accents: 'ترمیم اکسان‌های جداشده از حروف',
         description:
             'خط‌های شکسته دوباره به هم می‌پیوندند، واژه‌های جداشده با خط تیره ترمیم می‌شوند، حروف ترکیبی به حروف ساده تبدیل می‌شوند و فاصله‌های اضافی حذف می‌شوند.',
         preview: 'پیش‌نمایش'

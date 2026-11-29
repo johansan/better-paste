@@ -86,17 +86,19 @@ function fakeImages(settings: BetterPasteSettings, failing = false, saved?: Save
 
 /** Title service double that resolves a standalone web address to a predictable link. */
 function fakeTitles(settings: BetterPasteSettings, fetched: string[], pageTitle = 'Example page'): LinkTitleService {
-    const hasWork = (text: string): boolean =>
-        settings.linkTitles &&
-        /^https?:\/\/\S+$/i.test(text) &&
-        !/\.(?:png|jpe?g|gif|webp|svg|avif|bmp|heic|tiff|ico)(?:[?#]|$)/i.test(text);
+    const candidate = (text: string): boolean =>
+        /^https?:\/\/\S+$/i.test(text) && !/\.(?:png|jpe?g|gif|webp|svg|avif|bmp|heic|tiff|ico)(?:[?#]|$)/i.test(text);
+    const skipped = (text: string): boolean => settings.linkTitleSkipSites.some(site => new URL(text).hostname.endsWith(site));
+    const hasWork = (text: string): boolean => settings.linkTitles && candidate(text) && !skipped(text);
 
     return {
         hasWork,
-        hasBatchWork: (text: string) => settings.linkTitles && !hasWork(text) && standaloneWebUrlLines(text) !== null,
-        materializeTitle: async (text: string) => {
+        skipsTitle: (text: string) => settings.linkTitles && candidate(text) && skipped(text),
+        hasBatchWork: (text: string) =>
+            settings.linkTitles && !hasWork(text) && (standaloneWebUrlLines(text)?.some(line => !skipped(line.url)) ?? false),
+        materializeTitle: async (text: string, explicit = false) => {
             fetched.push(text);
-            return hasWork(text) ? { title: pageTitle, url: text } : null;
+            return (explicit ? candidate(text) : hasWork(text)) ? { title: pageTitle, url: text } : null;
         },
         materializeTitles: async (text: string, options?: StandaloneWebUrlLinesOptions) => {
             const urls = standaloneWebUrlLines(text, options)?.map(line => line.url) ?? [];
@@ -1090,6 +1092,95 @@ describe('handleEditorPaste: link titles', () => {
         expect(editor.getValue()).toBe(`Before [selected text](${obsidianUrl}) after`);
     });
 
+    it('labels a pasted wikilink with the selection, replacing its old label', () => {
+        const { service } = build({ linkEnabled: false });
+        const editor = selecting('Before selected text after', 'selected text');
+
+        expect(service.handleEditorPaste(fakeClipboardEvent({ plain: '[[Note#^ew9lwa|Old label]]' }), editor.asEditor(), INFO)).toBe(true);
+        expect(editor.getValue()).toBe('Before [[Note#^ew9lwa|selected text]] after');
+    });
+
+    it('escapes the wikilink pipe in a table row', () => {
+        const { service } = build({ linkEnabled: false });
+        const editor = selecting('| Name | Link |\n| --- | --- |\n| A | see here |', 'see here');
+
+        service.handleEditorPaste(fakeClipboardEvent({ plain: '[[Note#Heading]]' }), editor.asEditor(), INFO);
+        expect(editor.getValue()).toBe('| Name | Link |\n| --- | --- |\n| A | [[Note#Heading\\|see here]] |');
+    });
+
+    it('escapes the wikilink pipe in a table written without outer pipes', () => {
+        const { service } = build({ linkEnabled: false });
+        const editor = selecting('Name | Link\n--- | ---\nA | see here', 'see here');
+
+        service.handleEditorPaste(fakeClipboardEvent({ plain: '[[Note]]' }), editor.asEditor(), INFO);
+        expect(editor.getValue()).toBe('Name | Link\n--- | ---\nA | [[Note\\|see here]]');
+    });
+
+    it('keeps a plain pipe for a wikilink on a line with a pipe outside a table', () => {
+        const { service } = build({ linkEnabled: false });
+        const editor = selecting('Either this | or see here', 'see here');
+
+        service.handleEditorPaste(fakeClipboardEvent({ plain: '[[Note]]' }), editor.asEditor(), INFO);
+        expect(editor.getValue()).toBe('Either this | or [[Note|see here]]');
+    });
+
+    it('leaves a wikilink native without a selection, for an embed and when titles are off', () => {
+        const pastes: [Partial<BetterPasteSettings>, string, string][] = [
+            [{}, '[[Note]]', ''],
+            [{}, '![[Picture.png]]', 'selected'],
+            [{ linkTitles: false }, '[[Note]]', 'selected']
+        ];
+        for (const [overrides, plain, selected] of pastes) {
+            const { service } = build({ linkEnabled: false, ...overrides });
+            const editor = selected ? selecting(`Before ${selected} after`, selected) : new FakeEditor('Before ');
+            expect(service.handleEditorPaste(fakeClipboardEvent({ plain }), editor.asEditor(), INFO)).toBe(false);
+        }
+    });
+
+    it('labels a wikilink with the selection through paste processed', async () => {
+        const { service } = build({ linkEnabled: false });
+        const editor = selecting('Before selected text after', 'selected text');
+        vi.stubGlobal('navigator', { clipboard: { readText: async () => '[[Note]]' } });
+
+        try {
+            await service.pasteProcessed(editor.asEditor(), INFO);
+        } finally {
+            vi.unstubAllGlobals();
+        }
+        expect(editor.getValue()).toBe('Before [[Note|selected text]] after');
+    });
+
+    it('pastes a link to a skipped site without fetching its title', async () => {
+        const { service, fetchedTitles } = build({ linkTitleSkipSites: ['x.com'] });
+        const editor = new FakeEditor('');
+
+        service.handleEditorPaste(fakeClipboardEvent({ plain: 'https://x.com/obsidian/status/1?s=20' }), editor.asEditor(), INFO);
+        await settle();
+        expect(editor.getValue()).toBe('https://x.com/obsidian/status/1');
+        expect(fetchedTitles).toEqual([]);
+    });
+
+    it('still labels a skipped site with the selection', async () => {
+        const { service, fetchedTitles } = build({ linkTitleSkipSites: ['x.com'] });
+        const editor = selecting('Follow the account today', 'the account');
+
+        service.handleEditorPaste(fakeClipboardEvent({ plain: 'https://x.com/obsidian?s=20' }), editor.asEditor(), INFO);
+        await settle();
+        expect(editor.getValue()).toBe('Follow [the account](https://x.com/obsidian) today');
+        expect(fetchedTitles).toEqual([]);
+    });
+
+    it('keeps skipped sites bare in a list of links without counting them as failures', async () => {
+        const { service } = build({ linkEnabled: false, linkTitleSkipSites: ['x.com'] });
+        const editor = new FakeEditor('');
+        const noticeCount = Notice.instances.length;
+
+        service.handleEditorPaste(fakeClipboardEvent({ plain: 'https://x.com/a\nhttps://example.com/b' }), editor.asEditor(), INFO);
+        await settle();
+        expect(editor.getValue()).toBe('https://x.com/a\n[Example page](https://example.com/b)');
+        expect(Notice.instances.slice(noticeCount)).toEqual([]);
+    });
+
     it('uses the selection as an app URL label', () => {
         const { service, fetchedTitles } = build({ linkTitles: true, linkEnabled: false });
         const editor = selecting('Before selected text after', 'selected text');
@@ -1217,6 +1308,7 @@ describe('handleEditorPaste: link titles', () => {
         const settings: BetterPasteSettings = { ...DEFAULT_SETTINGS, linkTitles: true, linkEnabled: false };
         const titles = {
             hasWork: () => false,
+            skipsTitle: () => false,
             hasBatchWork: () => true,
             materializeTitles: async () => [{ title: 'First', url: 'https://a.com' }, null],
             dispose: () => undefined
@@ -1240,6 +1332,7 @@ describe('handleEditorPaste: link titles', () => {
         });
         const titles = {
             hasWork: () => false,
+            skipsTitle: () => false,
             hasBatchWork: () => true,
             materializeTitles: () => pending,
             dispose: () => undefined
@@ -1270,6 +1363,7 @@ describe('handleEditorPaste: link titles', () => {
             });
             const titles = {
                 hasWork: () => false,
+                skipsTitle: () => false,
                 hasBatchWork: () => true,
                 materializeTitles: () => pending,
                 dispose: () => undefined
@@ -2128,6 +2222,7 @@ describe('handleEditorPaste: rich content', () => {
         });
         const titles = {
             hasWork: () => false,
+            skipsTitle: () => false,
             materializeTitles: () => titleResult,
             dispose: () => undefined
         } as unknown as LinkTitleService;
@@ -2891,5 +2986,103 @@ describe('handleEditorPaste: web image in frontmatter', () => {
         const editor = new FakeEditor(doc, doc.indexOf('\n'));
 
         expect(service.handleEditorPaste(urlEvent(), editor.asEditor(), INFO)).toBe(false);
+    });
+});
+
+describe('fetchLinkTitle', () => {
+    /** Editor with the cursor where the first "|" stands, which is removed from the note. */
+    function cursorAt(note: string): FakeEditor {
+        const offset = note.indexOf('|');
+        return new FakeEditor(note.replace('|', ''), offset);
+    }
+
+    it('turns the address at the cursor into a titled link', async () => {
+        const { service, fetchedTitles } = build({ linkTitles: false });
+        const editor = cursorAt('See https://example.com/a|b for more.');
+
+        await service.fetchLinkTitle(editor.asEditor(), INFO);
+        expect(editor.getValue()).toBe('See [Example page](https://example.com/ab) for more.');
+        expect(fetchedTitles).toEqual(['https://example.com/ab']);
+    });
+
+    it('replaces the title of an existing link and runs the link snippets', async () => {
+        const { service } = build({ urlSnippets: [urlSnippet('s/Example page/Fresh title/')] });
+        const editor = cursorAt('Read [Stale| title](https://example.com/a) now');
+
+        await service.fetchLinkTitle(editor.asEditor(), INFO);
+        expect(editor.getValue()).toBe('Read [Fresh title](https://example.com/a) now');
+    });
+
+    it('fetches a skipped site when asked by name', async () => {
+        const { service } = build({ linkTitleSkipSites: ['x.com'] });
+        const editor = cursorAt('https://x.com/obsidian|');
+
+        await service.fetchLinkTitle(editor.asEditor(), INFO);
+        expect(editor.getValue()).toBe('[Example page](https://x.com/obsidian)');
+    });
+
+    it('leaves the link as it stands when the fetch fails', async () => {
+        const settings: BetterPasteSettings = { ...DEFAULT_SETTINGS, linkTitleFallback: 'domain' };
+        const titles = { materializeTitle: async () => null, dispose: () => undefined } as unknown as LinkTitleService;
+        const service = new PasteService(() => settings, fakeImages(settings), titles);
+        const editor = cursorAt('Read [My own label|](https://example.com/a) now');
+        const noticeCount = Notice.instances.length;
+
+        await service.fetchLinkTitle(editor.asEditor(), INFO);
+        expect(editor.getValue()).toBe('Read [My own label](https://example.com/a) now');
+        expect(Notice.instances.slice(noticeCount).map(notice => notice.message)).toEqual(['Better Paste: could not fetch the title.']);
+    });
+
+    it('says so when there is no link at the cursor', async () => {
+        const { service, fetchedTitles } = build();
+        const noticeCount = Notice.instances.length;
+
+        await service.fetchLinkTitle(cursorAt('No link| here').asEditor(), INFO);
+        await service.fetchLinkTitle(cursorAt('```\nhttps://example.com/|a\n```').asEditor(), INFO);
+        expect(fetchedTitles).toEqual([]);
+        expect(Notice.instances.slice(noticeCount).map(notice => notice.message)).toEqual([
+            'Better Paste: place the cursor on a link first',
+            'Better Paste: place the cursor on a link first'
+        ]);
+    });
+
+    it('changes nothing when the link was edited while the title was fetched', async () => {
+        const settings: BetterPasteSettings = { ...DEFAULT_SETTINGS };
+        let finish: (value: { title: string; url: string } | null) => void = () => undefined;
+        const titles = {
+            materializeTitle: () =>
+                new Promise(resolve => {
+                    finish = resolve;
+                }),
+            dispose: () => undefined
+        } as unknown as LinkTitleService;
+        const service = new PasteService(() => settings, fakeImages(settings), titles);
+        const editor = cursorAt('Read [Old](https://example.com/|a) now');
+
+        const pending = service.fetchLinkTitle(editor.asEditor(), INFO);
+        editor.typeAt(editor.getValue().indexOf('Old'), 'My ');
+        finish({ title: 'Page', url: 'https://example.com/a' });
+        await pending;
+        expect(editor.getValue()).toBe('Read [My Old](https://example.com/a) now');
+    });
+
+    it('rewrites the link where it moved to while the title was fetched', async () => {
+        const settings: BetterPasteSettings = { ...DEFAULT_SETTINGS };
+        let finish: (value: { title: string; url: string } | null) => void = () => undefined;
+        const titles = {
+            materializeTitle: () =>
+                new Promise(resolve => {
+                    finish = resolve;
+                }),
+            dispose: () => undefined
+        } as unknown as LinkTitleService;
+        const service = new PasteService(() => settings, fakeImages(settings), titles);
+        const editor = cursorAt('Intro\nRead https://example.com/|a now');
+
+        const pending = service.fetchLinkTitle(editor.asEditor(), INFO);
+        editor.typeAt(0, 'New first line\n');
+        finish({ title: 'Page', url: 'https://example.com/a' });
+        await pending;
+        expect(editor.getValue()).toBe('New first line\nIntro\nRead [Page](https://example.com/a) now');
     });
 });

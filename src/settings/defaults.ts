@@ -37,6 +37,7 @@ export const DEFAULT_SETTINGS: BetterPasteSettings = {
     imageLastClass: '',
     pdfLastFurniture: true,
     pdfLastSingleParagraph: false,
+    pdfLastAccents: false,
     imageNameTemplate: DEFAULT_IMAGE_NAME_TEMPLATE,
 
     noteProperty: 'bp',
@@ -45,6 +46,7 @@ export const DEFAULT_SETTINGS: BetterPasteSettings = {
     linkEnabled: true,
     linkTitles: true,
     linkTitleFallback: 'off',
+    linkTitleSkipSites: [],
     linkRemovals: [],
 
     textTrim: true,

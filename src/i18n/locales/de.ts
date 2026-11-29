@@ -26,6 +26,7 @@ export const STRINGS_DE: TranslationStrings = {
         cleanSelection: 'Auswahl bereinigen',
         cleanTerminal: 'Terminalausgabe bereinigen',
         cleanPdf: 'PDF-Text bereinigen',
+        fetchTitle: 'Link-Titel abrufen',
         runSnippet: 'Snippet ausführen',
         commasInside: 'Kommas innerhalb der Anführungszeichen setzen',
         commasOutside: 'Kommas außerhalb der Anführungszeichen setzen',
@@ -37,6 +38,7 @@ export const STRINGS_DE: TranslationStrings = {
         cleanupOn: 'automatische Verarbeitung an',
         cleanupOff: 'automatische Verarbeitung aus',
         selectTextFirst: 'zuerst Text auswählen',
+        noLinkAtCursor: 'zuerst den Cursor auf einen Link setzen',
         nothingToClean: 'nichts zu bereinigen',
         clipboardFailed: 'Zwischenablage konnte nicht gelesen werden',
         titleFailed: 'Titel konnte nicht abgerufen werden.',
@@ -194,6 +196,11 @@ export const STRINGS_DE: TranslationStrings = {
             titleFallbackChoiceDomain: 'Verlinken mit Domainnamen',
             titleFallbackChoiceAddress: 'Verlinken mit vollständiger Adresse',
             titleFallbackAliases: ['fallback', 'fehlgeschlagen', 'fehlend', 'domain', 'titel', 'markdown-link'],
+            skipSitesName: 'Keine Titel für diese Websites',
+            skipSitesDesc:
+                'Links zu diesen Websites werden ohne Titel eingefügt. Gib eine Website pro Zeile ein, etwa "x.com". Subdomains sind eingeschlossen.',
+            skipSitesAliases: ['überspringen', 'ausschließen', 'ignorieren', 'sperrliste', 'website', 'domain'],
+            skipSitesInvalid: 'Ungültige Website: {values}',
             cleaningName: 'Eingefügte Links bereinigen',
             cleaningDesc: 'Entfernt Tracking-Parameter aus eingefügten Links:',
             cleaningAliases: ['url', 'tracking', 'utm', 'parameter', 'abfrage', 'seite', 'domain', 'youtube', 'ausnahme'],
@@ -335,6 +342,7 @@ export const STRINGS_DE: TranslationStrings = {
     pdfModal: {
         furniture: 'Seitenzahlen entfernen',
         singleParagraph: 'Alles zu einem Absatz verbinden',
+        accents: 'Abgelöste Akzente reparieren',
         description:
             'Umbrochene Zeilen werden wieder verbunden, getrennte Wörter repariert, Ligaturen in einfache Buchstaben umgewandelt und überflüssige Leerzeichen entfernt.',
         preview: 'Vorschau'

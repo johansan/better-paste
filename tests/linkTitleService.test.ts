@@ -23,6 +23,7 @@ import {
     escapeLinkTitle,
     formatTitledLink,
     isObviousImageUrl,
+    linkAtRange,
     linkTitleFallbackLabel,
     LinkTitleService,
     obsidianUrlTitle,
@@ -194,6 +195,67 @@ describe('link title candidates', () => {
     });
 });
 
+describe('linkAtRange', () => {
+    /** Finds the link around the cursor marked by the first "|", which is removed from the note. */
+    function at(note: string, selected = ''): { link: string; url: string } | null {
+        const from = note.indexOf('|');
+        const text = note.replace('|', '');
+        const found = linkAtRange(text, from, from + selected.length);
+        return found && { link: text.slice(found.start, found.end), url: found.url };
+    }
+
+    it('finds a bare address around the cursor', () => {
+        expect(at('See https://example.com/a|b for more.')).toEqual({ link: 'https://example.com/ab', url: 'https://example.com/ab' });
+    });
+
+    it('finds an address the cursor sits right after, without the sentence punctuation', () => {
+        expect(at('See https://example.com/a|.')).toEqual({ link: 'https://example.com/a', url: 'https://example.com/a' });
+    });
+
+    it('finds the whole Markdown link from its label or its destination', () => {
+        const link = '[Old title](https://example.com/a)';
+        expect(at('Read [Old| title](https://example.com/a) now')).toEqual({ link, url: 'https://example.com/a' });
+        expect(at('Read [Old title](https://example.com|/a) now')).toEqual({ link, url: 'https://example.com/a' });
+    });
+
+    it('finds a link that is exactly the selection', () => {
+        expect(at('Read |[Old](https://example.com/a) now', '[Old](https://example.com/a)')).toEqual({
+            link: '[Old](https://example.com/a)',
+            url: 'https://example.com/a'
+        });
+    });
+
+    it('keeps parentheses inside a destination and reads escapes in it', () => {
+        expect(at('[A|](https://en.wikipedia.org/wiki/Mercury_(planet))')?.url).toBe('https://en.wikipedia.org/wiki/Mercury_(planet)');
+        expect(at('[A|](<https://example.com/a>)')?.url).toBe('https://example.com/a');
+        expect(at('[A|](https://example.com/a\\_b)')?.url).toBe('https://example.com/a_b');
+    });
+
+    it('keeps a link whose label holds inline code, and reads a nested list item as a list', () => {
+        expect(at('[Use `foo`](https://example.com|/a)')).toEqual({
+            link: '[Use `foo`](https://example.com/a)',
+            url: 'https://example.com/a'
+        });
+        expect(at('- item\n    - [Old](https://example.com|/a)')).toEqual({
+            link: '[Old](https://example.com/a)',
+            url: 'https://example.com/a'
+        });
+        expect(at('`[Old](https://example.com|/a)`')).toBeNull();
+    });
+
+    it('takes the angle brackets of an autolink along', () => {
+        expect(at('See <https://example.com/|a>.')).toEqual({ link: '<https://example.com/a>', url: 'https://example.com/a' });
+    });
+
+    it('offers no image embed, titled link, code or two links at once', () => {
+        expect(at('![Pic](https://example.com/a|.png)')).toBeNull();
+        expect(at('[A](https://example.com/a| "Hover")')).toBeNull();
+        expect(at('Run `curl https://example.com/|a` now')).toBeNull();
+        expect(at('|https://a.com and https://b.com', 'https://a.com and https://b.com')).toBeNull();
+        expect(at('No link| here')).toBeNull();
+    });
+});
+
 describe('LinkTitleService', () => {
     it('fetches an HTML title and returns its raw parts', async () => {
         const settings = { ...DEFAULT_SETTINGS, linkTitles: true };
@@ -244,6 +306,65 @@ describe('LinkTitleService', () => {
         );
         expect(service.hasWork('https://example.com/page')).toBe(false);
         expect(service.hasBatchWork('https://a.com\nhttps://b.com')).toBe(false);
+    });
+
+    it('skips titles on listed sites and their subdomains', () => {
+        const settings = { ...DEFAULT_SETTINGS, linkTitles: true, linkTitleSkipSites: ['x.com', 'google.*'] };
+        const service = new LinkTitleService(
+            () => settings,
+            async () => response(),
+            () => 'A page'
+        );
+
+        expect(service.hasWork('https://x.com/obsidian/status/1')).toBe(false);
+        expect(service.skipsTitle('https://x.com/obsidian/status/1')).toBe(true);
+        expect(service.skipsTitle('https://mobile.x.com/obsidian')).toBe(true);
+        expect(service.skipsTitle('https://www.google.co.uk/maps')).toBe(true);
+        expect(service.hasWork('https://notx.com/a')).toBe(true);
+        expect(service.skipsTitle('https://notx.com/a')).toBe(false);
+        expect(service.hasBatchWork('https://x.com/a\nhttps://x.com/b')).toBe(false);
+        expect(service.hasBatchWork('https://x.com/a\nhttps://example.com/b')).toBe(true);
+    });
+
+    it('requests nothing for skipped sites in a batch', async () => {
+        const settings = { ...DEFAULT_SETTINGS, linkTitles: true, linkTitleSkipSites: ['x.com'] };
+        const requested: string[] = [];
+        const service = new LinkTitleService(
+            () => settings,
+            async request => {
+                requested.push(typeof request === 'string' ? request : request.url);
+                return response();
+            },
+            () => 'A page'
+        );
+
+        expect(await service.materializeTitles('https://x.com/a\nhttps://example.com/b')).toEqual([
+            null,
+            { title: 'A page', url: 'https://example.com/b' }
+        ]);
+        expect(requested.every(url => url.startsWith('https://example.com/'))).toBe(true);
+    });
+
+    it('fetches a skipped site only when asked explicitly, and only then with automatic titles off', async () => {
+        const settings = { ...DEFAULT_SETTINGS, linkTitles: true, linkTitleSkipSites: ['x.com'] };
+        const requested: string[] = [];
+        const service = new LinkTitleService(
+            () => settings,
+            async request => {
+                requested.push(typeof request === 'string' ? request : request.url);
+                return response();
+            },
+            () => 'A page'
+        );
+
+        expect(await service.materializeTitle('https://x.com/a')).toBeNull();
+        expect(requested).toEqual([]);
+        expect(await service.materializeTitle('https://x.com/a', true)).toEqual({ title: 'A page', url: 'https://x.com/a' });
+
+        settings.linkTitles = false;
+        expect(service.skipsTitle('https://x.com/a')).toBe(false);
+        expect(await service.materializeTitle('https://example.com/a')).toBeNull();
+        expect(await service.materializeTitle('https://example.com/a', true)).toEqual({ title: 'A page', url: 'https://example.com/a' });
     });
 
     it('fetches a batch in order, reuses duplicates and keeps failures null', async () => {

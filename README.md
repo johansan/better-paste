@@ -84,6 +84,10 @@ The URL is pasted right away and updates when the title arrives, so nothing bloc
 
 A list of links works too. Paste several URLs, each on its own line, and every one gets its title.
 
+Select some text before you paste and it becomes the label instead. That works for wikilinks too, so `[[Project plan]]` pasted over "the plan" becomes `[[Project plan|the plan]]`.
+
+Got a missing or stale title? Put the cursor on the link and run **Fetch link title**.
+
 If a title can't be fetched, the URL stays as it is. Or set **When a title cannot be fetched** to get a link with the domain name instead, like `[npmjs.com](https://www.npmjs.com/package/mocha)`.
 
 Fetched titles often end with the site name, like `· GitHub` or `- YouTube`. The included **Remove site names from titles** link snippet trims those, and you can add your own rules, see [section 3.5](#35-custom-processing).
@@ -183,7 +187,7 @@ The findings suggest that long-term exposure has a measurable effect on the outc
 
 Ligatures like ﬁ become real letters too, so search finds the words again.
 
-The command opens a dialog with a preview, so you see the result before it lands. Two switches handle what no rule can guess: remove page numbers, or join everything into one paragraph. Your picks are remembered for the next time.
+The command opens a dialog with a preview, so you see the result before it lands. Three switches handle what no rule can guess: remove page numbers, join everything into one paragraph, or repair accents that older LaTeX papers split from their letters, so `d´etecter` becomes `détecter`. Your picks are remembered for the next time.
 
 ### 2.9 Cleanup of AI-generated text
 
@@ -239,6 +243,7 @@ Alt text survives, and if a download fails the original link stays in your note.
 
 - **Fetch titles for pasted links**: on by default, see example 2.4 above.
 - **When a title cannot be fetched**: **Do nothing** keeps the plain URL. **Link with domain name** pastes `[en.wikipedia.org](https://en.wikipedia.org/wiki/Obsidian)`, and **Link with full address** uses the whole URL as the label.
+- **Skip titles for these sites**: one site per line, like `x.com`. Links to these sites and their subdomains are pasted without a title.
 - **Clean pasted links**: removes common trackers everywhere, plus known clutter from sites such as YouTube, Google and Amazon.
 - **Link removals**: add parameter names you also want removed everywhere or on specific sites. A live tester shows the result before you paste:
 
@@ -333,13 +338,14 @@ Images come out as `![[picture.png|400]]`, Obsidian's own size syntax. `400x300`
 
 ## 5 Commands
 
-Nine commands, ready for your own hotkeys (Settings, Hotkeys). The ids are for URI schemes and plugins like Commander, prefixed `better-paste:`.
+Ten commands, ready for your own hotkeys (Settings, Hotkeys). The ids are for URI schemes and plugins like Commander, prefixed `better-paste:`.
 
 - **Paste** (`paste`): paste through the rules, even in a note that opted out.
 - **Paste as plain text** (`paste-raw`): paste the clipboard's plain text without running any rules.
 - **Clean up selection** (`selection-clean`): run the text rules on selected text.
 - **Clean up terminal output** (`selection-clean-terminal`): rejoin wrapped lines, remove leading indentation and turn `•` bullets into Markdown lists in the selection. On demand, because only you know the text came from a terminal.
-- **Clean up PDF text** (`selection-clean-pdf`): rejoin the short lines a PDF layout makes, repair words broken by hyphens and expand ligatures in the selection. A dialog previews the result and offers page number and paragraph options.
+- **Clean up PDF text** (`selection-clean-pdf`): rejoin the short lines a PDF layout makes, repair words broken by hyphens and expand ligatures in the selection. A dialog previews the result and offers page number, paragraph and accent options.
+- **Fetch link title** (`selection-fetch-title`): fetch the title for the link or URL at the cursor and turn it into a titled link. Works even with **Fetch titles for pasted links** off.
 - **Run snippet** (`selection-run-snippet`): pick a snippet and apply it to the selection, even one that is switched off for pasting.
 - **Move commas inside quotes** (`selection-commas-inside`) and **Move commas outside quotes** (`selection-commas-outside`): comma style next to closing quotes, applied to the selection.
 - **Toggle automatic cleanup** (`toggle-cleanup`): flip the master switch.

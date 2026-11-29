@@ -26,6 +26,7 @@ export const STRINGS_PT_BR: TranslationStrings = {
         cleanSelection: 'Limpar a seleção',
         cleanTerminal: 'Limpar a saída do terminal',
         cleanPdf: 'Limpar texto de PDF',
+        fetchTitle: 'Obter título do link',
         runSnippet: 'Executar trecho',
         commasInside: 'Colocar vírgulas dentro das aspas',
         commasOutside: 'Colocar vírgulas fora das aspas',
@@ -37,6 +38,7 @@ export const STRINGS_PT_BR: TranslationStrings = {
         cleanupOn: 'processamento automático ativado',
         cleanupOff: 'processamento automático desativado',
         selectTextFirst: 'selecione um texto primeiro',
+        noLinkAtCursor: 'coloque o cursor em um link primeiro',
         nothingToClean: 'nada para limpar',
         clipboardFailed: 'não foi possível ler a área de transferência',
         titleFailed: 'não foi possível obter o título.',
@@ -194,6 +196,11 @@ export const STRINGS_PT_BR: TranslationStrings = {
             titleFallbackChoiceDomain: 'Vincular com nome de domínio',
             titleFallbackChoiceAddress: 'Vincular com endereço completo',
             titleFallbackAliases: ['alternativa', 'falhou', 'ausente', 'domínio', 'título', 'link markdown'],
+            skipSitesName: 'Ignorar títulos destes sites',
+            skipSitesDesc:
+                'Os links destes sites são colados sem buscar o título. Digite um site por linha, como "x.com", o que também inclui seus subdomínios.',
+            skipSitesAliases: ['ignorar', 'excluir', 'pular', 'lista de bloqueio', 'site', 'domínio'],
+            skipSitesInvalid: 'Site inválido: {values}',
             cleaningName: 'Limpar os links colados',
             cleaningDesc: 'Remove os parâmetros de rastreamento dos links colados:',
             cleaningAliases: ['url', 'rastreamento', 'utm', 'parâmetros', 'consulta', 'site', 'domínio', 'youtube', 'exceção'],
@@ -326,6 +333,7 @@ export const STRINGS_PT_BR: TranslationStrings = {
     pdfModal: {
         furniture: 'Remover números de página',
         singleParagraph: 'Juntar tudo em um único parágrafo',
+        accents: 'Reparar acentos soltos das letras',
         description:
             'As linhas quebradas são reunidas, as palavras divididas por hífen são reparadas, as ligaduras viram letras normais e os espaços extras são removidos.',
         preview: 'Pré-visualização'

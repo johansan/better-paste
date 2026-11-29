@@ -26,6 +26,7 @@ export const STRINGS_ES: TranslationStrings = {
         cleanSelection: 'Limpiar la selección',
         cleanTerminal: 'Limpiar la salida de terminal',
         cleanPdf: 'Limpiar texto de PDF',
+        fetchTitle: 'Obtener título del enlace',
         runSnippet: 'Ejecutar fragmento',
         commasInside: 'Colocar comas dentro de las comillas',
         commasOutside: 'Colocar comas fuera de las comillas',
@@ -37,6 +38,7 @@ export const STRINGS_ES: TranslationStrings = {
         cleanupOn: 'procesamiento automático activado',
         cleanupOff: 'procesamiento automático desactivado',
         selectTextFirst: 'selecciona texto primero',
+        noLinkAtCursor: 'coloca el cursor sobre un enlace primero',
         nothingToClean: 'no hay nada que limpiar',
         clipboardFailed: 'no se pudo leer el portapapeles',
         titleFailed: 'no se pudo obtener el título.',
@@ -193,6 +195,11 @@ export const STRINGS_ES: TranslationStrings = {
             titleFallbackChoiceDomain: 'Enlazar con nombre de dominio',
             titleFallbackChoiceAddress: 'Enlazar con dirección completa',
             titleFallbackAliases: ['respaldo', 'fallido', 'faltante', 'dominio', 'título', 'enlace markdown'],
+            skipSitesName: 'Omitir títulos en estos sitios web',
+            skipSitesDesc:
+                'Los enlaces a estos sitios web se pegan sin obtener el título. Escribe un sitio web por línea, como «x.com», lo que también incluye sus subdominios.',
+            skipSitesAliases: ['omitir', 'excluir', 'ignorar', 'lista de bloqueo', 'sitio', 'dominio'],
+            skipSitesInvalid: 'Sitio web no válido: {values}',
             cleaningName: 'Limpiar los enlaces pegados',
             cleaningDesc: 'Elimina los parámetros de seguimiento de los enlaces pegados:',
             cleaningAliases: ['url', 'seguimiento', 'utm', 'parámetros', 'consulta', 'sitio', 'dominio', 'youtube', 'excepción'],
@@ -316,6 +323,7 @@ export const STRINGS_ES: TranslationStrings = {
     pdfModal: {
         furniture: 'Quitar números de página',
         singleParagraph: 'Unir todo en un solo párrafo',
+        accents: 'Reparar acentos separados de sus letras',
         description:
             'Las líneas cortadas se vuelven a unir, las palabras divididas con guion se reparan, las ligaduras se convierten en letras normales y los espacios sobrantes se eliminan.',
         preview: 'Vista previa'

@@ -30,9 +30,11 @@ export interface PdfCleanupOptions {
     removeFurniture: boolean;
     /** Joins the whole selection into one paragraph. */
     singleParagraph: boolean;
+    /** Merges the accents older LaTeX fonts split from their letters. */
+    repairAccents: boolean;
 }
 
-const DEFAULT_OPTIONS: PdfCleanupOptions = { removeFurniture: false, singleParagraph: false };
+const DEFAULT_OPTIONS: PdfCleanupOptions = { removeFurniture: false, singleParagraph: false, repairAccents: false };
 
 /**
  * The Latin ligature glyphs publisher fonts put on the clipboard, ff fi fl ffi ffl and
@@ -49,6 +51,84 @@ const LIGATURES: Record<string, string> = {
     '\uFB05': 'st',
     '\uFB06': 'st'
 };
+
+/**
+ * The spacing accents older LaTeX fonts put on the clipboard in front of their letter,
+ * so "detecter" arrives with a separate acute accent between the d and the e. Each is
+ * mapped to the combining mark that composes with the letter. Written as escapes so this
+ * file stays ASCII.
+ */
+const SPACING_ACCENTS: Record<string, string> = {
+    '\u00B4': '\u0301',
+    '`': '\u0300',
+    '\u02C6': '\u0302',
+    '\u02DC': '\u0303',
+    '\u00A8': '\u0308',
+    '\u02DA': '\u030A',
+    '\u02DD': '\u030B',
+    '\u02C7': '\u030C',
+    '\u02D8': '\u0306',
+    '\u02D9': '\u0307',
+    '\u00B8': '\u0327',
+    '\u02DB': '\u0328'
+};
+
+/** A spacing accent glued to the letter after it. */
+const SPACING_ACCENT_PAIR = /[\u00B4`\u02C6\u02DC\u00A8\u02DA\u02DD\u02C7\u02D8\u02D9\u00B8\u02DB]\p{L}/gu;
+
+/** The letters the acute and grave accents sit on in the languages that use them. The dotless i is LaTeX's base for an accented i. */
+const ACCENT_VOWEL = /^[aeiouyAEIOUY\u0131]$/;
+
+/** An acute or grave accent in front of a consonant, which marks it as an apostrophe or a code mark. */
+const ACUTE_BEFORE_CONSONANT = /\u00B4(?![aeiouyAEIOUY\u0131])\p{L}/u;
+const GRAVE_BEFORE_CONSONANT = /`(?![aeiouyAEIOUY\u0131])\p{L}/u;
+
+/**
+ * Text that can stand before a word, so an accent after it starts one. A digit or a slash
+ * is left out, because a ring after a digit is a degree sign and a tilde after a slash is
+ * part of a web address.
+ */
+const BEFORE_WORD = /^$|[\p{L}\s'"(\u00AB\u2018\u2019\u201C-]/u;
+
+/**
+ * Merges each spacing accent into the letter after it. A pair that has no precomposed
+ * letter stays as it is. Some people type the acute accent as an apostrophe, and the
+ * grave accent is the Markdown code mark, so those two merge only into vowels, and not at
+ * all when the text has one in front of a consonant, as in "it" + acute + "s". A grave at
+ * the start of a word merges only as a single-letter word, such as the French "a" with a
+ * grave, and only when `wordStartGrave` is set.
+ */
+function mergeAccentPairs(text: string, wordStartGrave: boolean): string {
+    const acuteFree = !ACUTE_BEFORE_CONSONANT.test(text);
+    const graveFree = !GRAVE_BEFORE_CONSONANT.test(text);
+
+    return text.replace(SPACING_ACCENT_PAIR, (pair: string, offset: number) => {
+        const accent = pair[0];
+        const letter = pair.slice(1);
+        const before = text[offset - 1] ?? '';
+        if (!BEFORE_WORD.test(before)) return pair;
+        if (accent === '\u00B4' && !(acuteFree && ACCENT_VOWEL.test(letter))) return pair;
+        if (accent === '`') {
+            if (!graveFree || !ACCENT_VOWEL.test(letter)) return pair;
+            const wordStart = !/[\p{L}\u2019'-]/u.test(before);
+            if (wordStart && !(wordStartGrave && /^\s?$/.test(text[offset + pair.length] ?? ''))) return pair;
+        }
+        // LaTeX accents the dotless i and j, which compose only as the dotted letters
+        const base = letter === '\u0131' ? 'i' : letter === '\u0237' ? 'j' : letter;
+        const composed = `${base}${SPACING_ACCENTS[accent]}`.normalize('NFC');
+        return composed.length === 1 ? composed : pair;
+    });
+}
+
+/**
+ * Repairs the accents LaTeX fonts split from their letters. A grave that opens a word
+ * reads the same as the start of a code span such as "`a b`", so it is merged only in
+ * text where other accents were already repaired.
+ */
+function mergeSpacingAccents(text: string): string {
+    const merged = mergeAccentPairs(text, false);
+    return merged === text ? text : mergeAccentPairs(merged, true);
+}
 
 /**
  * A line whose visible content is digits and the separators page numbers actually use,
@@ -202,6 +282,9 @@ export function cleanPdfText(input: string, options: PdfCleanupOptions = DEFAULT
     let text = input.normalize('NFC').replace(/\r\n?/g, '\n');
 
     text = text.replace(/[\uFB00-\uFB06]/g, glyph => LIGATURES[glyph]);
+    // Before the rejoin and hyphen repair, so they see whole words. Code is not protected,
+    // because two grave accents on one line would read as an inline code span.
+    if (options.repairAccents) text = mergeSpacingAccents(text);
 
     // A soft hyphen inside a word is dropped, the same way the invisible-character rule
     // treats it on paste. One at a line end stays: the rejoin reads it as wrap evidence

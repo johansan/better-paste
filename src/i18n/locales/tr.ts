@@ -26,6 +26,7 @@ export const STRINGS_TR: TranslationStrings = {
         cleanSelection: 'Seçimi temizle',
         cleanTerminal: 'Terminal çıktısını temizle',
         cleanPdf: 'PDF metnini temizle',
+        fetchTitle: 'Bağlantı başlığını al',
         runSnippet: 'Parçacık çalıştır',
         commasInside: 'Virgülleri tırnak içine taşı',
         commasOutside: 'Virgülleri tırnak dışına taşı',
@@ -37,6 +38,7 @@ export const STRINGS_TR: TranslationStrings = {
         cleanupOn: 'otomatik işleme açık',
         cleanupOff: 'otomatik işleme kapalı',
         selectTextFirst: 'önce metin seçin',
+        noLinkAtCursor: 'önce imleci bir bağlantının üzerine getirin',
         nothingToClean: 'temizlenecek bir şey yok',
         clipboardFailed: 'pano okunamadı',
         titleFailed: 'başlık alınamadı.',
@@ -173,6 +175,11 @@ export const STRINGS_TR: TranslationStrings = {
             titleFallbackChoiceDomain: 'Alan adıyla bağlantı ver',
             titleFallbackChoiceAddress: 'Tam adresle bağlantı ver',
             titleFallbackAliases: ['yedek', 'başarısız', 'eksik', 'alan adı', 'başlık', 'markdown bağlantısı'],
+            skipSitesName: 'Bu sitelerde başlıkları atla',
+            skipSitesDesc:
+                'Bu sitelere giden bağlantılar başlık alınmadan yapıştırılır. Her satıra bir site girin, örneğin "x.com". Alt alan adları da buna dahildir.',
+            skipSitesAliases: ['atla', 'hariç tut', 'yoksay', 'kara liste', 'engel listesi', 'site', 'alan adı'],
+            skipSitesInvalid: 'Geçersiz site: {values}',
             cleaningName: 'Yapıştırılan bağlantıları temizle',
             cleaningDesc: 'Yapıştırılan bağlantılardan izleme parametrelerini kaldırır:',
             cleaningAliases: ['url', 'izleme', 'utm', 'parametreler', 'sorgu', 'site', 'alan adı', 'youtube', 'istisna'],
@@ -305,6 +312,7 @@ export const STRINGS_TR: TranslationStrings = {
     pdfModal: {
         furniture: 'Sayfa numaralarını kaldır',
         singleParagraph: 'Tümünü tek paragrafta birleştir',
+        accents: 'Harften ayrılmış aksan işaretlerini onar',
         description:
             'Bölünmüş satırlar birleştirilir, tire ile bölünen sözcükler onarılır, ligatürler düz harflere çevrilir ve fazla boşluklar kaldırılır.',
         preview: 'Önizleme'
