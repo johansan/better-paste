@@ -123,8 +123,7 @@ export const STRINGS_TH: TranslationStrings = {
             nameFormatName: 'ชื่อไฟล์',
             customDesc:
                 'ใช้ {{name}} แทนชื่อต้นทาง {{noteName}} แทนชื่อโน้ต {{property:xyz}} แทนคุณสมบัติใน frontmatter {{counter}} หรือ {{counter:2}} แทนตัวเลขที่เพิ่มขึ้น และรูปแบบวันที่ของ Moment เช่น YYYY-MM-DD',
-            customScreenshotDesc:
-                'ภาพหน้าจอไม่มีชื่อต้นทาง ดังนั้น {{name}} จึงกลายเป็น "Pasted image" พร้อมประทับเวลา เช่นเดียวกับใน Obsidian',
+            customScreenshotDesc: 'ภาพหน้าจอไม่มีชื่อต้นทาง ดังนั้น {{name}} จึงกลายเป็น "Pasted image" พร้อมประทับเวลา เช่นเดียวกับใน Obsidian',
             namingInfoTitle: 'รูปแบบชื่อไฟล์มีผลเมื่อใด',
             namingInfoLead: 'สำคัญ! สิ่งที่ Better Paste ทำไม่ได้:',
             namingInfoExplorer: 'เปลี่ยนชื่อไฟล์ที่คุณคัดลอกใน Finder หรือ File Explorer แล้ววาง',
@@ -209,16 +208,7 @@ export const STRINGS_TH: TranslationStrings = {
             invisibleExampleAfter: 'ผลลัพธ์คือ OK แล้ว',
             quotesName: 'อัญประกาศ',
             quotesDesc: 'เปลี่ยนอัญประกาศโค้งและอะพอสทรอฟีเป็นอัญประกาศตรง',
-            quotesAliases: [
-                'อัญประกาศ',
-                'เครื่องหมายคำพูด',
-                'อัญประกาศโค้ง',
-                'อัญประกาศตรง',
-                'อะพอสทรอฟี',
-                'เครื่องหมายวรรคตอน',
-                'การพิมพ์',
-                'ai'
-            ],
+            quotesAliases: ['อัญประกาศ', 'เครื่องหมายคำพูด', 'อัญประกาศโค้ง', 'อัญประกาศตรง', 'อะพอสทรอฟี', 'เครื่องหมายวรรคตอน', 'การพิมพ์', 'ai'],
             quotesExample: '“เสร็จแล้ว” เธอบอก',
             dashesName: 'เครื่องหมายขีด',
             dashesDesc: 'เปลี่ยนเอ็นแดชและเอ็มแดชเป็นยัติภังค์',
@@ -249,8 +239,7 @@ export const STRINGS_TH: TranslationStrings = {
             snippetsName: 'ชุดคำสั่งข้อความ',
             snippetsDesc: 'ใช้กับข้อความที่วางทั้งหมดก่อนดึงชื่อเรื่องของลิงก์ เปิดใช้ชุดที่ต้องการให้ทำงานเมื่อวาง',
             urlSnippetsName: 'ชุดคำสั่งลิงก์',
-            urlSnippetsDesc:
-                'ใช้กับลิงก์ที่วางแต่ละลิงก์หลังจากเพิ่มชื่อเรื่องแล้ว กฎจะเห็นเฉพาะลิงก์ Markdown ที่เสร็จแล้ว และปลายทางของลิงก์จะไม่เปลี่ยน',
+            urlSnippetsDesc: 'ใช้กับลิงก์ที่วางแต่ละลิงก์หลังจากเพิ่มชื่อเรื่องแล้ว กฎจะเห็นเฉพาะลิงก์ Markdown ที่เสร็จแล้ว และปลายทางของลิงก์จะไม่เปลี่ยน',
             enabledSnippetsCount: { other: 'เปิดใช้อยู่ {count} ชุด' },
             snippetRulesCount: { other: 'กฎ {count} ข้อ' },
             invalidRulesCount: { other: '{count} บรรทัดไม่ถูกต้อง' },

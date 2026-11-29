@@ -17,13 +17,17 @@ updates:
         patterns:
           - '*'
     ignore:
-      # Obsidian 1.13.1 requires @codemirror/state 6.5.0 exactly.
+      # The obsidian typings stay on minAppVersion from manifest.json, so tsc rejects
+      # newer settings fields. The linter does not check object literals. Obsidian
+      # 1.13.1 requires @codemirror/state 6.5.0 exactly, so update both together.
+      - dependency-name: obsidian
       - dependency-name: '@codemirror/state'
       # typescript-eslint 8 requires typescript >=4.8.4 <6.1.0, so a major
       # typescript bump fails to install.
       - dependency-name: typescript
         update-types: ['version-update:semver-major']
-      # eslint-plugin-obsidianmd 0.4.1 requires @eslint/js ^9.30.1, and
+      # eslint-plugin-obsidianmd 0.6.0 depends on eslint-plugin-import and
+      # @microsoft/eslint-plugin-sdl, which do not accept eslint 10, and
       # @eslint/js 10 requires eslint 10, so both fail to install.
       - dependency-name: eslint
         update-types: ['version-update:semver-major']
