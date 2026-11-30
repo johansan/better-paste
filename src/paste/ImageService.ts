@@ -16,7 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { TFile, requestUrl } from 'obsidian';
+import { TFile, base64ToArrayBuffer, requestUrl } from 'obsidian';
 import type { App } from 'obsidian';
 import { findImageReferences, isDataImageUri, isHttpUrl, remoteMarkdownEmbed, replaceImageReferences } from './imageReferences';
 import type { ImageReference } from './imageReferences';
@@ -477,10 +477,7 @@ function decodeDataUri(url: string): FetchedImage | null {
                 return null;
             }
 
-            const binary = atob(compact);
-            const bytes = new Uint8Array(binary.length);
-            for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-            return { data: bytes.buffer, contentType };
+            return { data: base64ToArrayBuffer(compact), contentType };
         }
 
         const decoded = decodeURIComponent(payload);

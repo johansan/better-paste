@@ -162,6 +162,10 @@ export function normalizePath(path: string): string {
     );
 }
 
+export function base64ToArrayBuffer(base64: string): ArrayBuffer {
+    return Uint8Array.from(atob(base64), char => char.charCodeAt(0)).buffer;
+}
+
 export function requestUrl(): never {
     throw new Error('requestUrl is not available in tests');
 }

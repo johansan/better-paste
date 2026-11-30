@@ -132,6 +132,20 @@ describe('ImageService', () => {
         expect(writes).toHaveLength(1);
     });
 
+    it('keeps an inline image it cannot decode and counts it as failed', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        const { service, writes } = build();
+        const text = '![a cat](data:image/png;base64,AA*A)';
+
+        const result = await service.materializeImages(text, 'Notes/Test.md');
+
+        expect(result.text).toBe(text);
+        expect(result.failed).toBe(1);
+        expect(writes).toHaveLength(0);
+        expect(warn).toHaveBeenCalled();
+        warn.mockRestore();
+    });
+
     it('stores an inline image and preserves its alt text', async () => {
         const { service, writes } = build();
 
