@@ -782,6 +782,11 @@ describe('review regressions', () => {
         );
     });
 
+    it('strips the Google AI features tag', () => {
+        expect(cleanUrl('https://www.willsinns.co.uk/?googsrc=ai-uk', options())).toBe('https://www.willsinns.co.uk/');
+        expect(cleanUrl('https://example.co.uk/a?id=7&googsrc=ai-uk#x', options())).toBe('https://example.co.uk/a?id=7#x');
+    });
+
     it('leaves out trackers with documented functional collisions', () => {
         // __s, _kx and elqTrackId are real trackers, catalogued under "Deliberately left out"
         const url = 'https://example.com/a?__s=abcdef&_kx=k&elqTrackId=t&id=7';

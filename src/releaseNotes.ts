@@ -51,6 +51,13 @@ export interface ReleaseNote {
 /** Newest first. A new release goes at the top. */
 const RELEASE_NOTES: ReleaseNote[] = [
     {
+        version: '1.0.20',
+        date: '2026-12-07',
+        improved: [
+            'Added googsrc to the built-in link removal list. Google uses this for AI Overviews and AI Mode [#80](https://github.com/johansan/better-paste/issues/80).'
+        ]
+    },
+    {
         version: '1.0.19',
         date: '2026-11-30',
         fixed: [
